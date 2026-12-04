@@ -1,58 +1,68 @@
 import 'package:flutter/material.dart';
 import 'package:gap/gap.dart';
 import 'package:nexed/core/constants/app_color.dart';
+import 'package:nexed/features/auth/presentation/views/sign_up_view.dart';
 import 'package:nexed/features/auth/widgets/custom_login_form.dart';
-import 'package:nexed/features/student/widgets/student_bottom_navbar.dart';
 import 'package:nexed/shared/widgets/custom_text.dart';
 
 class LoginView extends StatelessWidget {
-  const new({super.key});
+  const LoginView({super.key});
 
   @override
   Widget build(BuildContext context) {
     return GestureDetector(
       onTap: () => FocusScope.of(context).unfocus(),
       child: Scaffold(
-        body: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16.0),
-          child: SingleChildScrollView(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Gap(50),
-                Center(
-                  child: Image.asset("assets/images/Logo.png", width: 250),
-                ),
-                Center(
-                  child: CustomText(
-                    text: "AI-Powered University Management",
-                    color: AppColor.appPrimaryColor,
-                  ),
-                ),
-                Gap(75),
-                CustomLoginForm(),
-                Gap(20),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceAround,
+        body: SafeArea(
+          child: Center(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 440),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    CustomButton(
-                      text: "student",
-                      onTap: () {
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (context) {
-                              return StudentBottomNavbar();
-                            },
-                          ),
-                        );
-                      },
+                    Center(
+                      child: Image.asset('assets/images/Logo.png', width: 220),
                     ),
-                    CustomButton(text: "admin", onTap: () {}),
-                    CustomButton(text: "doctor", onTap: () {}),
+                    const Gap(8),
+                    Center(
+                      child: CustomText(
+                        text: 'AI-Powered University Management',
+                        fontSize: 15,
+                        color: AppColor.appPrimaryColor,
+                      ),
+                    ),
+                    const Gap(48),
+                    CustomText(
+                      text: 'Welcome back',
+                      fontSize: 26,
+                    ),
+                    const Gap(4),
+                    CustomText(
+                      text: 'Sign in to continue',
+                      fontSize: 15,
+                      color: AppColor.textSecondaryColor,
+                    ),
+                    const Gap(28),
+                    const CustomLoginForm(),
+                    const Gap(16),
+                    Center(
+                      child: TextButton(
+                        onPressed: () => Navigator.of(context).push(
+                          MaterialPageRoute(
+                            builder: (_) => const SignUpView(),
+                          ),
+                        ),
+                        child: Text(
+                          "Don't have an account? Sign up",
+                          style: TextStyle(color: AppColor.appPrimaryColor),
+                        ),
+                      ),
+                    ),
                   ],
                 ),
-              ],
+              ),
             ),
           ),
         ),

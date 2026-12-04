@@ -1,99 +1,140 @@
 import 'package:flutter/material.dart';
 import 'package:gap/gap.dart';
 import 'package:nexed/core/constants/app_color.dart';
+import 'package:nexed/core/network/dio_client.dart';
+import 'package:nexed/features/admin/presentation/views/admin_home_view.dart';
+import 'package:nexed/features/auth/data/auth_service.dart';
 import 'package:nexed/features/auth/widgets/custom_text_form_field.dart';
+import 'package:nexed/features/student/widgets/student_bottom_navbar.dart';
+import 'package:nexed/shared/widgets/custom_button.dart';
 import 'package:nexed/shared/widgets/custom_text.dart';
 
 class CustomLoginForm extends StatefulWidget {
-  const new({super.key});
+  const CustomLoginForm({super.key});
 
   @override
   State<CustomLoginForm> createState() => _CustomLoginFormState();
 }
 
 class _CustomLoginFormState extends State<CustomLoginForm> {
-  final formKey = GlobalKey<FormState>();
-  TextEditingController emailController = TextEditingController();
-  TextEditingController passwordController = TextEditingController();
-  bool check = false;
+  final _formKey = GlobalKey<FormState>();
+  final _emailController = TextEditingController();
+  final _passwordController = TextEditingController();
+  final _authService = AuthService();
+
+  bool _rememberMe = false;
+  bool _isLoading = false;
+
   @override
   void dispose() {
-    emailController.dispose();
-    passwordController.dispose();
+    _emailController.dispose();
+    _passwordController.dispose();
     super.dispose();
+  }
+
+  Future<void> _submit() async {
+    FocusScope.of(context).unfocus();
+    if (!_formKey.currentState!.validate()) return;
+
+    setState(() => _isLoading = true);
+    try {
+      final result = await _authService.login(
+        email: _emailController.text,
+        password: _passwordController.text,
+      );
+      if (!mounted) return;
+
+      final Widget home = result.user.role == 'admin'
+          ? const AdminHomeView()
+          : const StudentBottomNavbar();
+
+      Navigator.of(
+        context,
+      ).pushReplacement(MaterialPageRoute(builder: (_) => home));
+    } on ApiException catch (e) {
+      if (!mounted) return;
+      _showError(e.message);
+    } catch (_) {
+      if (!mounted) return;
+      _showError('Something went wrong. Please try again.');
+    } finally {
+      if (mounted) setState(() => _isLoading = false);
+    }
+  }
+
+  void _showError(String message) {
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          backgroundColor: AppColor.errorColor,
+          behavior: SnackBarBehavior.floating,
+          content: Text(message),
+        ),
+      );
   }
 
   @override
   Widget build(BuildContext context) {
     return Form(
-      key: formKey,
+      key: _formKey,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           CustomText(
-            text: "USER ID / UNIVERSITY EMAIL",
+            text: 'UNIVERSITY EMAIL',
+            fontSize: 14,
             color: AppColor.textSecondaryColor,
           ),
+          const Gap(8),
           CustomTextFormField(
-            controller: emailController,
-            hintText: 'anis@gmail.com',
+            controller: _emailController,
+            hintText: 'name@university.edu',
+            keyboardType: TextInputType.emailAddress,
+            textInputAction: TextInputAction.next,
           ),
-          Gap(20),
+          const Gap(20),
           CustomText(
-            text: "MASTER PASSWORD",
+            text: 'PASSWORD',
+            fontSize: 14,
             color: AppColor.textSecondaryColor,
           ),
+          const Gap(8),
           CustomTextFormField(
-            controller: passwordController,
-            hintText: '*************',
+            controller: _passwordController,
+            hintText: '••••••••',
             isPassword: true,
+            textInputAction: TextInputAction.done,
+            onSubmitted: (_) => _submit(),
           ),
+          const Gap(8),
           Row(
             children: [
               Checkbox(
                 activeColor: AppColor.appPrimaryColor,
-                value: check,
-                onChanged: (v) {
-                  setState(() {
-                    check = v!;
-                  });
-                },
+                value: _rememberMe,
+                onChanged: (v) => setState(() => _rememberMe = v ?? false),
               ),
-              Spacer(),
-              CustomText(text: "Forgot?", color: AppColor.textSecondaryColor),
+              CustomText(
+                text: 'Remember me',
+                fontSize: 14,
+                color: AppColor.textSecondaryColor,
+              ),
+              const Spacer(),
+              CustomText(
+                text: 'Forgot?',
+                fontSize: 14,
+                color: AppColor.appPrimaryColor,
+              ),
             ],
           ),
-          Gap(20),
+          const Gap(20),
           CustomButton(
             text: 'SIGN IN →',
-            onTap: () {
-              if (formKey.currentState!.validate()) {
-              }
-            },
+            isLoading: _isLoading,
+            onTap: _submit,
           ),
         ],
-      ),
-    );
-  }
-}
-
-class CustomButton extends StatelessWidget {
-  const CustomButton({super.key, this.onTap, required this.text});
-  final void Function()? onTap;
-  final String text;
-  @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        height: 60,
-        decoration: BoxDecoration(
-          color: AppColor.appPrimaryColor,
-          borderRadius: BorderRadius.circular(8),
-        ),
-        child: Center(
-          child: CustomText(text: text, color: Colors.white),
-        ),
       ),
     );
   }

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:nexed/features/student/Advisor/presentation/views/advisor_view.dart';
-import 'package:nexed/features/student/Profile/presentation/views/profile_view.dart';
-import 'package:nexed/features/student/Task/presentation/views/tasks_view.dart';
+import 'package:nexed/features/student/advisor/presentation/views/advisor_view.dart';
+import 'package:nexed/features/student/profile/presentation/views/profile_view.dart';
+import 'package:nexed/features/student/task/presentation/views/tasks_view.dart';
 import 'package:nexed/features/student/courses/presentation/views/courses_view.dart';
 import 'package:nexed/features/student/dashboard/presentation/views/dashboard_view.dart';
 import 'package:nexed/features/student/widgets/custom_nav_bar.dart';
