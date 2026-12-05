@@ -13,24 +13,23 @@ class DashboardView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      // SafeArea clears the notch / status bar on every device, and the
-      // scroll view lets the content fit short screens and large fonts.
-      body: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+      body: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16.0),
+        child: SafeArea(
+          child: ListView(
+            padding: const EdgeInsets.symmetric(vertical: 16),
             children: [
               Row(
                 children: [
+                  // Expanded lets a long name wrap instead of overflowing.
                   Expanded(
                     child: CustomText(
                       text: "Mohamed Anis",
-                      fontSize: 24,
+                      fontSize: 18,
                       fontWeight: FontWeight.bold,
                     ),
                   ),
-                  Image.asset("assets/images/notification.png", width: 24),
+                  Image.asset("assets/images/notification.png",width: 24,)
                 ],
               ),
               Divider(thickness: 2, color: AppColor.borderColor),
