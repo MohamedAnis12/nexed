@@ -47,7 +47,7 @@ class CustomDashBoard extends StatelessWidget {
                 children: [
                   CustomGpaDashboard(),
                   CustomStatisticsDashboard(
-                    mainColor: AppColor.backgroundColor,
+                    mainColor:null,
                     text: 'ATTENDANCE',
                     static: '92%',
                   ),

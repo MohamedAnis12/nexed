@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:gap/gap.dart';
 import 'package:nexed/core/constants/app_color.dart';
 import 'package:nexed/shared/widgets/custom_text.dart';
 
@@ -9,7 +10,7 @@ class CustomStatisticsDashboard extends StatelessWidget {
     required this.text,
     required this.static,
   });
-  final Color mainColor;
+  final Color? mainColor;
   final String text;
   final String static;
   @override
@@ -20,25 +21,38 @@ class CustomStatisticsDashboard extends StatelessWidget {
         child: Container(
           height: 100,
           decoration: BoxDecoration(
-            color: Colors.white,
+            color: mainColor == null ? Colors.white : Color(0xffFFFBE8),
             borderRadius: BorderRadius.circular(16),
-            border: BoxBorder.all(color: AppColor.borderColor),
+            border: BoxBorder.all(color: mainColor ?? AppColor.borderColor),
           ),
           child: Padding(
             padding: const EdgeInsets.all(8.0),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisAlignment: MainAxisAlignment.spaceAround,
               children: [
-                CustomText(text: text, fontSize: 16),
+                CustomText(
+                  text: text,
+                  fontSize: 16,
+                  color: AppColor.textSecondaryColor,
+                ),
                 Text(
                   static,
-                  style: TextStyle(fontSize: 32, fontWeight: FontWeight.bold),
+                  style: TextStyle(
+                    fontSize: 24,
+                    fontWeight: FontWeight.bold,
+                    color: mainColor == null
+                        ? Colors.black
+                        : AppColor.warningColor,
+                  ),
                 ),
                 LinearProgressIndicator(
                   value: 0.7, // 70% progress
                   backgroundColor: Colors.grey.shade200,
                   valueColor: AlwaysStoppedAnimation<Color>(
-                    AppColor.appPrimaryColor,
+                    mainColor == null
+                        ? AppColor.appPrimaryColor
+                        : AppColor.warningColor,
                   ),
                   minHeight: 8,
                   borderRadius: BorderRadius.circular(10),
