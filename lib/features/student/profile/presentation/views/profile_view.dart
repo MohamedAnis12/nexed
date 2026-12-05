@@ -45,12 +45,14 @@ class ProfileView extends StatelessWidget {
             children: [
                Row(
                 children: [
-                  CustomText(
-                    text: "ACADEMIC PERFORMANCE",
-                    fontSize: 18,
-                    fontWeight: FontWeight.bold,
+                  Expanded(
+                    child: CustomText(
+                      text: "ACADEMIC PERFORMANCE",
+                      fontSize: 18,
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
-                  Spacer(),
+                  const Gap(8),
                   CustomText(text: "Fall 2024",color: AppColor.appPrimaryColor,),
                 ],
               ),

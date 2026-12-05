@@ -9,7 +9,8 @@ class OverallGpaCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       width: double.infinity,
-      height: 190,
+      // At least 190 tall, but grows with large system fonts.
+      constraints: const BoxConstraints(minHeight: 190),
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: AppColor.appPrimaryColor,
@@ -18,12 +19,15 @@ class OverallGpaCard extends StatelessWidget {
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisAlignment: MainAxisAlignment.spaceAround,
+        mainAxisSize: MainAxisSize.min,
         children: [
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              CustomText(text: "OVERALL GPA", color: Colors.white),
+              Flexible(
+                child: CustomText(text: "OVERALL GPA", color: Colors.white),
+              ),
+              const SizedBox(width: 8),
               CustomText(
                 text: "HONOR ROLL",
                 color: AppColor.aiAccentColor,
@@ -31,12 +35,19 @@ class OverallGpaCard extends StatelessWidget {
               ),
             ],
           ),
-          const CustomText(
-            text: '3.84 / 4.00',
-            fontSize: 42,
-            color: Colors.white,
-            fontWeight: FontWeight.bold,
+          const SizedBox(height: 16),
+          // Shrinks the big number on narrow screens rather than overflow.
+          const FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.centerLeft,
+            child: CustomText(
+              text: '3.84 / 4.00',
+              fontSize: 42,
+              color: Colors.white,
+              fontWeight: FontWeight.bold,
+            ),
           ),
+          const SizedBox(height: 16),
 
           const Align(
             alignment: Alignment.centerRight,
@@ -49,6 +60,5 @@ class OverallGpaCard extends StatelessWidget {
         ],
       ),
     );
-    ;
   }
 }

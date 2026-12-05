@@ -43,11 +43,14 @@ class CourseCard extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              CustomText(
-                text: '$code // $credit',
-                fontSize: 13,
-                color: AppColor.textSecondaryColor,
+              Flexible(
+                child: CustomText(
+                  text: '$code // $credit',
+                  fontSize: 13,
+                  color: AppColor.textSecondaryColor,
+                ),
               ),
+              const SizedBox(width: 8),
               CustomText(
                 text: section,
                 fontSize: 13,

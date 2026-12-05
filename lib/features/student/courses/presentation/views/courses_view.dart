@@ -22,12 +22,14 @@ class CoursesView extends StatelessWidget {
                   children: [
                     Row(
                       children: [
-                        CustomText(
-                          text: "ENROLLED COURSES",
-                          fontSize: 18,
-                          fontWeight: FontWeight.bold,
+                        Expanded(
+                          child: CustomText(
+                            text: "ENROLLED COURSES",
+                            fontSize: 18,
+                            fontWeight: FontWeight.bold,
+                          ),
                         ),
-                        Spacer(),
+                        Gap(8),
                         CustomText(
                           text: "5 ACTIVE",
                           color: AppColor.appPrimaryColor,

@@ -50,15 +50,18 @@ class CourseGradeCard extends StatelessWidget {
 
           const SizedBox(height: 18),
 
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: details.map((detail) {
-              return CustomText(
-                text: detail,
-                fontSize: 15,
-                color: AppColor.textSecondaryColor,
-              );
-            }).toList(),
+          // Wraps onto more lines on narrow screens instead of overflowing.
+          Wrap(
+            spacing: 16,
+            runSpacing: 6,
+            children: [
+              for (final detail in details)
+                CustomText(
+                  text: detail,
+                  fontSize: 15,
+                  color: AppColor.textSecondaryColor,
+                ),
+            ],
           ),
         ],
       ),
