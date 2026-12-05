@@ -18,6 +18,11 @@ class ApiException implements Exception {
         return ApiException('No internet connection.');
       case DioExceptionType.badResponse:
         final code = e.response?.statusCode;
+        // A 401 on any request but login means the saved session is no
+        // longer valid, not that the password was wrong.
+        if (code == 401 && !_isLogin(e.requestOptions)) {
+          return ApiException(sessionExpiredMessage, statusCode: code);
+        }
         return ApiException(
           _messageFromBody(e.response?.data) ?? _defaultForStatus(code),
           statusCode: code,
@@ -28,6 +33,12 @@ class ApiException implements Exception {
         return ApiException('Something went wrong. Please try again.');
     }
   }
+
+  static const sessionExpiredMessage =
+      'Your session has expired. Please sign in again.';
+
+  static bool _isLogin(RequestOptions options) =>
+      options.path == ApiConstants.login;
 
   static String? _messageFromBody(dynamic data) {
     if (data is Map) {
@@ -62,15 +73,16 @@ class ApiException implements Exception {
 }
 
 class DioClient {
-  DioClient._() : dio = Dio(
-          BaseOptions(
-            baseUrl: ApiConstants.baseUrl,
-            connectTimeout: const Duration(seconds: 20),
-            sendTimeout: const Duration(seconds: 60),
-            receiveTimeout: const Duration(seconds: 30),
-            headers: {'Accept': 'application/json'},
-          ),
-        ) {
+  DioClient._()
+    : dio = Dio(
+        BaseOptions(
+          baseUrl: ApiConstants.baseUrl,
+          connectTimeout: const Duration(seconds: 20),
+          sendTimeout: const Duration(seconds: 60),
+          receiveTimeout: const Duration(seconds: 30),
+          headers: {'Accept': 'application/json'},
+        ),
+      ) {
     dio.interceptors.add(
       InterceptorsWrapper(
         onRequest: (options, handler) async {
@@ -80,11 +92,23 @@ class DioClient {
           }
           handler.next(options);
         },
+        onError: (e, handler) async {
+          if (e.response?.statusCode == 401 &&
+              !ApiException._isLogin(e.requestOptions)) {
+            await TokenStorage.clear();
+            onSessionExpired?.call();
+          }
+          handler.next(e);
+        },
       ),
     );
   }
 
   static final DioClient instance = DioClient._();
+
+  /// Called after a request is rejected because the session has expired,
+  /// once the token has been cleared. The app sends the user back to login.
+  static void Function()? onSessionExpired;
 
   final Dio dio;
 }

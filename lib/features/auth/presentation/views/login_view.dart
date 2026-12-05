@@ -4,6 +4,7 @@ import 'package:gap/gap.dart';
 import 'package:nexed/core/constants/app_color.dart';
 import 'package:nexed/features/admin/presentation/views/admin_home_view.dart';
 import 'package:nexed/features/auth/presentation/views/sign_up_view.dart';
+import 'package:nexed/features/doctor/presentation/views/doctor_home_view.dart';
 import 'package:nexed/features/auth/widgets/custom_login_form.dart';
 import 'package:nexed/features/student/widgets/student_bottom_navbar.dart';
 import 'package:nexed/shared/widgets/custom_text.dart';
@@ -86,6 +87,17 @@ class LoginView extends StatelessWidget {
                                   builder: (_) {
                                     return StudentBottomNavbar();
                                   },
+                                ),
+                              );
+                            },
+                          ),
+                          CustomLoginButton(
+                            text: 'doctor',
+                            onTap: () {
+                              Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (_) => const DoctorHomeView(),
                                 ),
                               );
                             },

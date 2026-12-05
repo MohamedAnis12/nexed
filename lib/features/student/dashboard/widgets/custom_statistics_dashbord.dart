@@ -7,11 +7,13 @@ class CustomStatisticsDashboard extends StatelessWidget {
     super.key,
     required this.mainColor,
     required this.text,
-    required this.static,
+    required this.value,
   });
   final Color? mainColor;
   final String text;
-  final String static;
+
+  /// The figure shown large on the card, e.g. '05' or '92%'.
+  final String value;
   @override
   Widget build(BuildContext context) {
     return Expanded(
@@ -38,7 +40,7 @@ class CustomStatisticsDashboard extends StatelessWidget {
                   color: AppColor.textSecondaryColor,
                 ),
                 Text(
-                  static,
+                  value,
                   style: TextStyle(
                     fontSize: 24,
                     fontWeight: FontWeight.bold,

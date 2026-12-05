@@ -49,7 +49,7 @@ class CustomDashBoard extends StatelessWidget {
                   CustomStatisticsDashboard(
                     mainColor: null,
                     text: 'ATTENDANCE',
-                    static: '92%',
+                    value: '92%',
                   ),
                 ],
               ),

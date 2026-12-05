@@ -1,11 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:gap/gap.dart';
 import 'package:nexed/core/constants/app_color.dart';
+import 'package:nexed/core/navigation/app_navigator.dart';
 import 'package:nexed/core/network/dio_client.dart';
-import 'package:nexed/features/admin/presentation/views/admin_home_view.dart';
 import 'package:nexed/features/auth/data/auth_service.dart';
 import 'package:nexed/features/auth/widgets/custom_text_form_field.dart';
-import 'package:nexed/features/student/widgets/student_bottom_navbar.dart';
 import 'package:nexed/shared/widgets/custom_button.dart';
 import 'package:nexed/shared/widgets/custom_text.dart';
 
@@ -41,16 +40,14 @@ class _CustomLoginFormState extends State<CustomLoginForm> {
       final result = await _authService.login(
         email: _emailController.text,
         password: _passwordController.text,
+        rememberMe: _rememberMe,
       );
       if (!mounted) return;
 
-      final Widget home = result.user.role == 'admin'
-          ? const AdminHomeView()
-          : const StudentBottomNavbar();
+      final home = AppNavigator.homeFor(result.user.role);
 
-      Navigator.of(
-        context,
-      ).pushReplacement(MaterialPageRoute(builder: (_) => home));
+      Navigator.of(context)
+          .pushReplacement(MaterialPageRoute(builder: (_) => home));
     } on ApiException catch (e) {
       if (!mounted) return;
       _showError(e.message);
@@ -72,6 +69,25 @@ class _CustomLoginFormState extends State<CustomLoginForm> {
           content: Text(message),
         ),
       );
+  }
+
+  void _showForgotPassword() {
+    showDialog<void>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Forgot your password?'),
+        content: const Text(
+          'Passwords are managed by your university. Ask the admin office '
+          'to reset yours, then sign in with the new password.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(),
+            child: const Text('OK'),
+          ),
+        ],
+      ),
+    );
   }
 
   @override
@@ -115,16 +131,22 @@ class _CustomLoginFormState extends State<CustomLoginForm> {
                 value: _rememberMe,
                 onChanged: (v) => setState(() => _rememberMe = v ?? false),
               ),
-              CustomText(
-                text: 'Remember me',
-                fontSize: 14,
-                color: AppColor.textSecondaryColor,
+              GestureDetector(
+                onTap: () => setState(() => _rememberMe = !_rememberMe),
+                child: CustomText(
+                  text: 'Remember me',
+                  fontSize: 14,
+                  color: AppColor.textSecondaryColor,
+                ),
               ),
               const Spacer(),
-              CustomText(
-                text: 'Forgot?',
-                fontSize: 14,
-                color: AppColor.appPrimaryColor,
+              TextButton(
+                onPressed: _showForgotPassword,
+                child: CustomText(
+                  text: 'Forgot?',
+                  fontSize: 14,
+                  color: AppColor.appPrimaryColor,
+                ),
               ),
             ],
           ),

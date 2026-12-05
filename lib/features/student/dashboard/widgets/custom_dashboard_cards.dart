@@ -18,12 +18,12 @@ class CustomDashboardCards extends StatelessWidget {
               CustomStatisticsDashboard(
                 mainColor: null,
                 text: 'COURSES',
-                static: '05',
+                value: '05',
               ),
               CustomStatisticsDashboard(
                 mainColor: null,
                 text: 'UPCOMING TASKS',
-                static: '03',
+                value: '03',
               ),
             ],
           ),
@@ -36,12 +36,12 @@ class CustomDashboardCards extends StatelessWidget {
               CustomStatisticsDashboard(
                 mainColor: null,
                 text: 'NOTIFICATIONS',
-                static: '02',
+                value: '02',
               ),
               CustomStatisticsDashboard(
                 mainColor: AppColor.warningColor,
                 text: 'AI ADVISOR SYNC',
-                static: '•OPTIMAL',
+                value: '•OPTIMAL',
               ),
             ],
           ),

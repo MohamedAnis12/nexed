@@ -12,6 +12,7 @@ class AuthService {
   Future<LoginResponse> login({
     required String email,
     required String password,
+    bool rememberMe = false,
   }) async {
     try {
       final response = await _dio.post(
@@ -25,10 +26,11 @@ class AuthService {
       }
 
       final result = LoginResponse.fromJson(body);
-      await TokenStorage.save(result.accessToken);
+      await TokenStorage.save(result.accessToken, persist: rememberMe);
 
       // The token has no role, so ask the server who we are.
       final role = await _fetchRole() ?? result.user.role;
+      if (role != null) await TokenStorage.saveRole(role);
       return LoginResponse(
         accessToken: result.accessToken,
         user: AuthUser(

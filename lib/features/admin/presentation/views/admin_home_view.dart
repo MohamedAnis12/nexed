@@ -1,23 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:gap/gap.dart';
 import 'package:nexed/core/constants/app_color.dart';
+import 'package:nexed/core/navigation/app_navigator.dart';
 import 'package:nexed/features/admin/upload_students/presentation/views/upload_students_view.dart';
-import 'package:nexed/features/auth/data/auth_service.dart';
-import 'package:nexed/features/auth/presentation/views/login_view.dart';
 import 'package:nexed/features/auth/presentation/views/sign_up_view.dart';
 import 'package:nexed/shared/widgets/custom_text.dart';
 
 class AdminHomeView extends StatelessWidget {
   const AdminHomeView({super.key});
-
-  Future<void> _logout(BuildContext context) async {
-    await AuthService().logout();
-    if (!context.mounted) return;
-    Navigator.of(context).pushAndRemoveUntil(
-      MaterialPageRoute(builder: (_) => const LoginView()),
-      (_) => false,
-    );
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -30,7 +20,7 @@ class AdminHomeView extends StatelessWidget {
         actions: [
           IconButton(
             tooltip: 'Log out',
-            onPressed: () => _logout(context),
+            onPressed: AppNavigator.logOut,
             icon: const Icon(Icons.logout, color: AppColor.textSecondaryColor),
           ),
         ],
