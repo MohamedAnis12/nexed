@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:nexed/core/constants/app_color.dart';
 import 'package:nexed/core/navigation/app_navigator.dart';
 import 'package:nexed/core/network/dio_client.dart';
@@ -19,7 +19,28 @@ class NexED extends StatelessWidget {
     return MaterialApp(
       navigatorKey: AppNavigator.navigatorKey,
       scaffoldMessengerKey: AppNavigator.messengerKey,
-      theme: ThemeData(scaffoldBackgroundColor: AppColor.backgroundColor),
+      title: 'NexED',
+      theme: ThemeData(
+        // Brand colours for every Material widget (date picker, dropdowns,
+        // checkboxes, progress, dialogs) instead of Flutter's default purple.
+        colorScheme: ColorScheme.fromSeed(
+          seedColor: AppColor.appPrimaryColor,
+          primary: AppColor.appPrimaryColor,
+          secondary: AppColor.appSecondaryColor,
+          error: AppColor.errorColor,
+          surface: Colors.white,
+          onSurface: AppColor.textPrimaryColor,
+        ),
+        scaffoldBackgroundColor: AppColor.backgroundColor,
+        dialogTheme: const DialogThemeData(backgroundColor: Colors.white),
+        progressIndicatorTheme: const ProgressIndicatorThemeData(
+          color: AppColor.appPrimaryColor,
+        ),
+        textSelectionTheme: const TextSelectionThemeData(
+          cursorColor: AppColor.appPrimaryColor,
+          selectionHandleColor: AppColor.appPrimaryColor,
+        ),
+      ),
       home: const AuthGate(),
     );
   }

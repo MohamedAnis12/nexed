@@ -1,4 +1,10 @@
 class AppValidators {
+  /// One @, no spaces, and a dot in the domain with a 2+ letter ending.
+  static final _emailPattern = RegExp(
+    r"^[\w.!#$%&'*+/=?^`{|}~-]+@[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?"
+    r'(?:\.[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?)*\.[A-Za-z]{2,}$',
+  );
+
   static String? requiredField(String? value) {
     if (value == null || value.trim().isEmpty) {
       return 'This field is required';
@@ -13,8 +19,8 @@ class AppValidators {
       return requiredError;
     }
 
-    if (!value!.contains('@')) {
-      return 'Invalid email';
+    if (!_emailPattern.hasMatch(value!.trim())) {
+      return 'Enter a valid email like name@university.edu';
     }
 
     return null;

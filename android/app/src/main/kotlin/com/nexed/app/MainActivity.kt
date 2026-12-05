@@ -1,4 +1,4 @@
-package com.example.nexed
+package com.nexed.app
 
 import io.flutter.embedding.android.FlutterActivity
 

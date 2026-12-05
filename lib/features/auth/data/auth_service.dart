@@ -26,11 +26,24 @@ class AuthService {
       }
 
       final result = LoginResponse.fromJson(body);
-      await TokenStorage.save(result.accessToken, persist: rememberMe);
+      // Held in memory only, so the /user/me call below is authorised.
+      await TokenStorage.save(result.accessToken);
 
-      // The token has no role, so ask the server who we are.
+      // The token has no role, so ask the server who we are. Without a
+      // role we can't pick the right home screen, so don't stay signed in.
       final role = await _fetchRole() ?? result.user.role;
-      if (role != null) await TokenStorage.saveRole(role);
+      if (role == null) {
+        await TokenStorage.clear();
+        throw ApiException(
+          'Signed in, but your account details could not be loaded. '
+          'Please try again.',
+        );
+      }
+
+      if (rememberMe) {
+        await TokenStorage.save(result.accessToken, persist: true);
+        await TokenStorage.saveRole(role);
+      }
       return LoginResponse(
         accessToken: result.accessToken,
         user: AuthUser(
@@ -44,6 +57,10 @@ class AuthService {
       throw ApiException.fromDio(e);
     } on FormatException {
       throw ApiException('Unexpected response from server.');
+    } catch (_) {
+      // Never leave a half-finished login behind.
+      await TokenStorage.clear();
+      rethrow;
     }
   }
 

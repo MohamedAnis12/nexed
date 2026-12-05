@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:nexed/features/student/advisor/presentation/views/advisor_view.dart';
 import 'package:nexed/features/student/profile/presentation/views/profile_view.dart';
 import 'package:nexed/features/student/task/presentation/views/tasks_view.dart';

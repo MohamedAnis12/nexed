@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:nexed/core/constants/app_color.dart';
 import 'package:nexed/core/navigation/app_navigator.dart';
 import 'package:nexed/shared/widgets/custom_button.dart';

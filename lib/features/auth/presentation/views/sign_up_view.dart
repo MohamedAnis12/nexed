@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:gap/gap.dart';
 import 'package:nexed/core/constants/app_color.dart';
@@ -145,18 +145,19 @@ class _SignUpViewState extends State<SignUpView> {
   }
 
   InputDecoration _decoration(String hint) {
-    OutlineInputBorder border(Color c) => OutlineInputBorder(
-      borderRadius: BorderRadius.circular(12),
-      borderSide: BorderSide(color: c),
-    );
+    OutlineInputBorder border(Color c, {double width = 1}) =>
+        OutlineInputBorder(
+          borderRadius: BorderRadius.circular(12),
+          borderSide: BorderSide(color: c, width: width),
+        );
     return InputDecoration(
       hintText: hint,
       filled: true,
       fillColor: Colors.white,
       enabledBorder: border(AppColor.borderColor),
-      focusedBorder: border(AppColor.borderColor),
+      focusedBorder: border(AppColor.appPrimaryColor, width: 1.5),
       errorBorder: border(AppColor.errorColor),
-      focusedErrorBorder: border(AppColor.errorColor),
+      focusedErrorBorder: border(AppColor.errorColor, width: 1.5),
     );
   }
 
