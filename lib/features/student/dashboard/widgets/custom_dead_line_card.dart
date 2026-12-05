@@ -9,7 +9,7 @@ class CustomDeadLineCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      height: 100,
+      width: double.infinity,
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(16),
@@ -23,9 +23,11 @@ class CustomDeadLineCard extends StatelessWidget {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                CustomText(
-                  text: "NEXT DEADLINE",
-                  color: AppColor.textSecondaryColor,
+                Flexible(
+                  child: CustomText(
+                    text: "NEXT DEADLINE",
+                    color: AppColor.textSecondaryColor,
+                  ),
                 ),
                 CustomText(text: "IN 2 DAYS", color: AppColor.errorColor),
               ],

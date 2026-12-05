@@ -27,16 +27,29 @@ class _UploadStudentsViewState extends State<UploadStudentsView> {
   int _total = 0;
   List<ImportResult>? _results;
 
+  /// Rows of the current file that still need to be sent: all valid rows
+  /// before the first upload, then only the ones that failed. Rows already
+  /// registered are never sent twice.
+  List<ImportRow> _pending = const [];
+
   Future<void> _pickFile() async {
     try {
       final result = await FilePicker.platform.pickFiles(
         type: FileType.custom,
-        allowedExtensions: const ['xlsx', 'xls'],
+        // The excel package reads .xlsx only (not the old .xls format).
+        allowedExtensions: const ['xlsx'],
         withData: true,
       );
       if (result == null || result.files.isEmpty) return;
 
       final file = result.files.single;
+      if (!file.name.toLowerCase().endsWith('.xlsx')) {
+        _showMessage(
+          'Please choose an .xlsx file. Old .xls files must be saved as .xlsx first.',
+          isError: true,
+        );
+        return;
+      }
       final bytes = file.bytes;
       if (bytes == null) {
         _showMessage('Could not read the selected file.', isError: true);
@@ -47,6 +60,7 @@ class _UploadStudentsViewState extends State<UploadStudentsView> {
       setState(() {
         _fileName = file.name;
         _import = parsed;
+        _pending = parsed.valid;
         _results = null;
         _done = 0;
         _total = 0;
@@ -59,10 +73,9 @@ class _UploadStudentsViewState extends State<UploadStudentsView> {
   }
 
   Future<void> _upload() async {
-    final data = _import;
-    if (data == null || data.valid.isEmpty) return;
+    if (_isUploading || _pending.isEmpty) return;
 
-    final rows = data.valid;
+    final rows = _pending;
     setState(() {
       _isUploading = true;
       _done = 0;
@@ -78,14 +91,18 @@ class _UploadStudentsViewState extends State<UploadStudentsView> {
     );
     if (!mounted) return;
 
+    final failedRows = {
+      for (final r in results.where((r) => !r.success)) r.rowNumber,
+    };
     setState(() {
       _isUploading = false;
       _results = results;
+      _pending = rows.where((r) => failedRows.contains(r.rowNumber)).toList();
     });
-    final failed = results.where((r) => !r.success).length;
+    final failed = failedRows.length;
     _showMessage(
       failed == 0
-          ? 'All ${results.length} students were registered.'
+          ? 'All ${results.length} accounts were registered.'
           : '${results.length - failed} registered, $failed failed.',
       isError: failed > 0,
     );
@@ -98,8 +115,9 @@ class _UploadStudentsViewState extends State<UploadStudentsView> {
       ..showSnackBar(
         SnackBar(
           behavior: SnackBarBehavior.floating,
-          backgroundColor:
-              isError ? AppColor.errorColor : AppColor.successColor,
+          backgroundColor: isError
+              ? AppColor.errorColor
+              : AppColor.successColor,
           content: Text(text),
         ),
       );
@@ -150,9 +168,7 @@ class _UploadStudentsViewState extends State<UploadStudentsView> {
                 ],
                 if (data.valid.isNotEmpty) ...[
                   const Gap(12),
-                  _PreviewTable(
-                    rows: data.valid.take(_previewRows).toList(),
-                  ),
+                  _PreviewTable(rows: data.valid.take(_previewRows).toList()),
                   if (data.valid.length > _previewRows) ...[
                     const Gap(6),
                     CustomText(
@@ -178,11 +194,21 @@ class _UploadStudentsViewState extends State<UploadStudentsView> {
                     ),
                     const Gap(12),
                   ],
-                  CustomButton(
-                    text: 'REGISTER ${data.valid.length} STUDENTS',
-                    isLoading: _isUploading,
-                    onTap: _upload,
-                  ),
+                  if (_isUploading || _pending.isNotEmpty)
+                    CustomButton(
+                      text: results == null
+                          ? 'REGISTER ${_pending.length} '
+                                '${_pending.length == 1 ? 'ACCOUNT' : 'ACCOUNTS'}'
+                          : 'RETRY ${_pending.length} FAILED',
+                      isLoading: _isUploading,
+                      onTap: _upload,
+                    )
+                  else
+                    CustomText(
+                      text: 'Done. Choose another file to register more.',
+                      fontSize: 14,
+                      color: AppColor.textSecondaryColor,
+                    ),
                 ],
               ],
               if (results != null) ...[
@@ -236,7 +262,7 @@ class _ColumnsHint extends StatelessWidget {
           const Gap(6),
           CustomText(
             text:
-                'First row = column names.\nRequired: ${StudentsImportService.requiredColumns.join(', ')}\nOptional: ${StudentsImportService.optionalColumns.join(', ')} (role defaults to student)',
+                'Excel .xlsx files only. First row = column names.\nRequired: ${StudentsImportService.requiredColumns.join(', ')}\nOptional: ${StudentsImportService.optionalColumns.join(', ')} (role defaults to student)',
             fontSize: 13,
             color: AppColor.textSecondaryColor,
           ),
@@ -262,13 +288,13 @@ class _Summary extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     Widget chip(String text, Color color) => Container(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-          decoration: BoxDecoration(
-            color: color.withValues(alpha: 0.12),
-            borderRadius: BorderRadius.circular(20),
-          ),
-          child: CustomText(text: text, fontSize: 14, color: color),
-        );
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.12),
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: CustomText(text: text, fontSize: 14, color: color),
+    );
 
     return Wrap(
       spacing: 8,
@@ -354,12 +380,15 @@ class _DropZone extends StatelessWidget {
               Icon(
                 hasFile ? Icons.check_circle_outline : Icons.upload_file,
                 size: 44,
-                color:
-                    hasFile ? AppColor.successColor : AppColor.appPrimaryColor,
+                color: hasFile
+                    ? AppColor.successColor
+                    : AppColor.appPrimaryColor,
               ),
               const Gap(10),
               CustomText(
-                text: hasFile ? fileName! : 'Tap to choose an Excel file',
+                text: hasFile
+                    ? fileName!
+                    : 'Tap to choose an Excel (.xlsx) file',
                 fontSize: 16,
               ),
               if (hasFile) ...[

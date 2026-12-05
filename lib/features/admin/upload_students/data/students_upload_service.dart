@@ -1,4 +1,5 @@
 import 'dart:typed_data';
+
 import 'package:excel/excel.dart';
 import 'package:nexed/core/network/dio_client.dart';
 import 'package:nexed/core/utils/validators.dart';
@@ -66,6 +67,7 @@ class StudentsImportService {
     'birth_day',
     'birth_month',
     'birth_year',
+    'birth_date',
     'address',
     'gender',
   ];
@@ -85,6 +87,9 @@ class StudentsImportService {
     'birthday': 'birthday',
     'birthmonth': 'birthmonth',
     'birthyear': 'birthyear',
+    'birthdate': 'birthdate',
+    'dateofbirth': 'birthdate',
+    'dob': 'birthdate',
     'address': 'address',
     'gender': 'gender',
   };
@@ -109,9 +114,14 @@ class StudentsImportService {
     }
 
     final sheet = excel.tables[excel.tables.keys.first]!;
-    final table = sheet.rows
-        .map((row) => row.map((cell) => _cellText(cell?.value)).toList())
-        .toList();
+    final List<List<String>> table;
+    try {
+      table = sheet.rows
+          .map((row) => row.map((cell) => _cellText(cell?.value)).toList())
+          .toList();
+    } catch (_) {
+      throw ApiException('Some cells in this file could not be read.');
+    }
 
     final headerIndex = table.indexWhere((r) => r.any((c) => c.isNotEmpty));
     if (headerIndex < 0) throw ApiException('The sheet is empty.');
@@ -143,6 +153,8 @@ class StudentsImportService {
       rows.add(_buildRow(i + 1, get));
     }
 
+    _markDuplicates(rows);
+
     if (rows.isEmpty) {
       throw ApiException('No students found under the header row.');
     }
@@ -159,6 +171,13 @@ class StudentsImportService {
 
     void check(String field, String? error) {
       if (error != null) errors.add('$field: $error');
+    }
+
+    // Formulas are stored without their result, so their value is unknown.
+    for (final key in _requiredKeys) {
+      if (get(key).startsWith('=')) {
+        errors.add('$key: formulas are not supported, paste values instead');
+      }
     }
 
     check('name', AppValidators.name(name));
@@ -188,9 +207,28 @@ class StudentsImportService {
       return n;
     }
 
-    final day = number('birth_day', get('birthday'), 1, 31);
-    final month = number('birth_month', get('birthmonth'), 1, 12);
-    final year = number('birth_year', get('birthyear'), 1900, DateTime.now().year);
+    var day = number('birth_day', get('birthday'), 1, 31);
+    var month = number('birth_month', get('birthmonth'), 1, 12);
+    var year = number(
+      'birth_year',
+      get('birthyear'),
+      1900,
+      DateTime.now().year,
+    );
+
+    // A single birth_date column (a real Excel date, or text like
+    // 2004-05-21 or 21/5/2004) fills in whichever parts are missing.
+    final birthDateText = get('birthdate');
+    if (birthDateText.isNotEmpty) {
+      final date = _parseDate(birthDateText);
+      if (date == null || date.year < 1900 || date.isAfter(DateTime.now())) {
+        errors.add('birth_date: "$birthDateText" is not a valid date');
+      } else {
+        day ??= date.day;
+        month ??= date.month;
+        year ??= date.year;
+      }
+    }
 
     if (errors.isNotEmpty) {
       return ImportRow(
@@ -265,19 +303,82 @@ class StudentsImportService {
     return results;
   }
 
+  /// Marks rows whose email or national ID already appeared in an earlier
+  /// row of the same file, so the same person is not submitted twice.
+  static void _markDuplicates(List<ImportRow> rows) {
+    final emails = <String, int>{};
+    final ids = <String, int>{};
+    for (var i = 0; i < rows.length; i++) {
+      final row = rows[i];
+      final request = row.request;
+      if (request == null) continue;
+      final email = request.email.trim().toLowerCase();
+      final id = request.nationalId.trim();
+      final errors = <String>[
+        if (emails.containsKey(email)) 'email: same as row ${emails[email]}',
+        if (ids.containsKey(id)) 'national_id: same as row ${ids[id]}',
+      ];
+      if (errors.isNotEmpty) {
+        rows[i] = ImportRow(
+          rowNumber: row.rowNumber,
+          name: row.name,
+          email: row.email,
+          phone: row.phone,
+          error: errors.join(' · '),
+        );
+        continue;
+      }
+      emails[email] = row.rowNumber;
+      ids[id] = row.rowNumber;
+    }
+  }
+
+  /// Accepts yyyy-mm-dd (what date cells are turned into) or d/m/yyyy.
+  static DateTime? _parseDate(String text) {
+    final iso = RegExp(r'^(\d{4})-(\d{1,2})-(\d{1,2})').firstMatch(text);
+    final dmy = RegExp(r'^(\d{1,2})[/.-](\d{1,2})[/.-](\d{4})$')
+        .firstMatch(text);
+    int y, m, d;
+    if (iso != null) {
+      y = int.parse(iso[1]!);
+      m = int.parse(iso[2]!);
+      d = int.parse(iso[3]!);
+    } else if (dmy != null) {
+      d = int.parse(dmy[1]!);
+      m = int.parse(dmy[2]!);
+      y = int.parse(dmy[3]!);
+    } else {
+      return null;
+    }
+    final date = DateTime(y, m, d);
+    // DateTime rolls 31/2 over into March; reject that instead.
+    if (date.year != y || date.month != m || date.day != d) return null;
+    return date;
+  }
+
   static String _normalize(String header) =>
       header.toLowerCase().replaceAll(RegExp(r'[^a-z0-9]'), '');
 
-  static String _cellText(dynamic cellValue) {
-    if (cellValue == null) return '';
-    final dynamic raw = (cellValue as dynamic).value;
-    if (raw == null) return '';
-    if (raw is String) return raw.trim();
-    if (raw is TextSpan) return _spanText(raw).trim();
-    if (raw is double && raw == raw.truncateToDouble()) {
-      return raw.toInt().toString();
-    }
-    return raw.toString().trim();
+  static String _cellText(CellValue? cell) {
+    String two(int n) => n.toString().padLeft(2, '0');
+    return switch (cell) {
+      null => '',
+      TextCellValue(:final value) => _spanText(value).trim(),
+      IntCellValue(:final value) => value.toString(),
+      DoubleCellValue(:final value) =>
+        value == value.truncateToDouble()
+            ? value.toInt().toString()
+            : value.toString(),
+      BoolCellValue(:final value) => value.toString(),
+      DateCellValue(:final year, :final month, :final day) =>
+        '$year-${two(month)}-${two(day)}',
+      DateTimeCellValue(:final year, :final month, :final day) =>
+        '$year-${two(month)}-${two(day)}',
+      TimeCellValue(:final hour, :final minute) =>
+        '${two(hour)}:${two(minute)}',
+      FormulaCellValue(:final formula) =>
+        formula.startsWith('=') ? formula : '=$formula',
+    };
   }
 
   static String _spanText(TextSpan span) {

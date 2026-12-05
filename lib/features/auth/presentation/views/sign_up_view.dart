@@ -67,7 +67,9 @@ class _SignUpViewState extends State<SignUpView> {
           password: _passwordController.text,
           nationalId: _nationalIdController.text,
           phoneNumber: AppValidators.normalizePhone(_phoneController.text),
-          role: _role,
+          // Self sign-up can only create students. Other roles are set by
+          // an admin from the admin "Add user" screen.
+          role: widget.isAdminMode ? _role : UserRole.student,
           birthDay: _birthDate?.day,
           birthMonth: _birthDate?.month,
           birthYear: _birthDate?.year,
@@ -100,10 +102,6 @@ class _SignUpViewState extends State<SignUpView> {
       if (mounted) setState(() => _isLoading = false);
     }
   }
-
-  List<UserRole> get _availableRoles => widget.isAdminMode
-      ? UserRole.values
-      : UserRole.values.where((r) => r != UserRole.admin).toList();
 
   void _resetForm() {
     _nameController.clear();
@@ -148,9 +146,9 @@ class _SignUpViewState extends State<SignUpView> {
 
   InputDecoration _decoration(String hint) {
     OutlineInputBorder border(Color c) => OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-          borderSide: BorderSide(color: c),
-        );
+      borderRadius: BorderRadius.circular(12),
+      borderSide: BorderSide(color: c),
+    );
     return InputDecoration(
       hintText: hint,
       filled: true,
@@ -163,13 +161,13 @@ class _SignUpViewState extends State<SignUpView> {
   }
 
   Widget _label(String text, {bool required = false}) => Padding(
-        padding: const EdgeInsets.only(bottom: 8),
-        child: CustomText(
-          text: required ? '$text *' : text,
-          fontSize: 14,
-          color: AppColor.textSecondaryColor,
-        ),
-      );
+    padding: const EdgeInsets.only(bottom: 8),
+    child: CustomText(
+      text: required ? '$text *' : text,
+      fontSize: 14,
+      color: AppColor.textSecondaryColor,
+    ),
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -230,7 +228,9 @@ class _SignUpViewState extends State<SignUpView> {
                         validator: AppValidators.nationalId,
                         keyboardType: TextInputType.number,
                         maxLength: 14,
-                        inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                        inputFormatters: [
+                          FilteringTextInputFormatter.digitsOnly,
+                        ],
                         textInputAction: TextInputAction.next,
                       ),
                       const Gap(16),
@@ -241,23 +241,27 @@ class _SignUpViewState extends State<SignUpView> {
                         validator: AppValidators.phone,
                         keyboardType: TextInputType.phone,
                         maxLength: 11,
-                        inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                        inputFormatters: [
+                          FilteringTextInputFormatter.digitsOnly,
+                        ],
                         textInputAction: TextInputAction.next,
                       ),
                       const Gap(16),
-                      _label('ROLE', required: true),
-                      DropdownButtonFormField<UserRole>(
-                        initialValue: _role,
-                        decoration: _decoration('Select role'),
-                        items: [
-                          for (final r in _availableRoles)
-                            DropdownMenuItem(value: r, child: Text(r.label)),
-                        ],
-                        onChanged: (v) {
-                          if (v != null) setState(() => _role = v);
-                        },
-                      ),
-                      const Gap(16),
+                      if (widget.isAdminMode) ...[
+                        _label('ROLE', required: true),
+                        DropdownButtonFormField<UserRole>(
+                          initialValue: _role,
+                          decoration: _decoration('Select role'),
+                          items: [
+                            for (final r in UserRole.values)
+                              DropdownMenuItem(value: r, child: Text(r.label)),
+                          ],
+                          onChanged: (v) {
+                            if (v != null) setState(() => _role = v);
+                          },
+                        ),
+                        const Gap(16),
+                      ],
                       _label('DATE OF BIRTH'),
                       InkWell(
                         borderRadius: BorderRadius.circular(12),

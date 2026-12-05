@@ -11,7 +11,8 @@ class CustomGpaDashboard extends StatelessWidget {
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 4.0),
         child: Container(
-          height: 100,
+          // Grows when labels wrap on narrow screens instead of overflowing.
+          constraints: const BoxConstraints(minHeight: 100),
           decoration: BoxDecoration(
             color: AppColor.appPrimaryColor,
             borderRadius: BorderRadius.circular(16),
@@ -20,6 +21,7 @@ class CustomGpaDashboard extends StatelessWidget {
           child: Padding(
             padding: const EdgeInsets.all(8.0),
             child: Column(
+              mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 CustomText(

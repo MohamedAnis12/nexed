@@ -12,50 +12,38 @@ class CustomNavBar extends StatelessWidget {
   final int currentIndex;
   final ValueChanged<int> onTap;
 
+  static const _labels = ['Dash', 'Courses', 'Tasks', 'Advisor', 'Profile'];
+
   @override
   Widget build(BuildContext context) {
     return Container(
-      height: 80,
-      decoration: BoxDecoration(
-      color: Colors.white,
-      border: BoxBorder.all(color: AppColor.borderColor)
-
+      decoration: const BoxDecoration(
+        color: Colors.white,
+        border: Border(top: BorderSide(color: AppColor.borderColor)),
       ),
-      child: Center(
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceAround,
-          children: [
-            CustomPageIcon(
-              index: 0,
-              currentIndex: currentIndex,
-              text: "Dash",
-              onTap: () => onTap(0),
-            ),
-            CustomPageIcon(
-              index: 1,
-              currentIndex: currentIndex,
-              text: "Courses",
-              onTap: () => onTap(1),
-            ),
-            CustomPageIcon(
-              index: 2,
-              currentIndex: currentIndex,
-              text: "Tasks",
-              onTap: () => onTap(2),
-            ),
-            CustomPageIcon(
-              index: 3,
-              currentIndex: currentIndex,
-              text: "Advisor",
-              onTap: () => onTap(3),
-            ),
-            CustomPageIcon(
-              index: 4,
-              currentIndex: currentIndex,
-              text: "Profile",
-              onTap: () => onTap(4),
-            ),
-          ],
+      // Keeps the tabs above the iPhone home indicator / Android gesture bar.
+      child: SafeArea(
+        top: false,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 12),
+          child: Row(
+            children: [
+              for (var i = 0; i < _labels.length; i++)
+                // Each tab gets an equal share of the width, so the bar fits
+                // any screen instead of needing a fixed 385px.
+                Expanded(
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 2),
+                    child: CustomPageIcon(
+                      index: i,
+                      currentIndex: currentIndex,
+                      text: _labels[i],
+                      onTap: () => onTap(i),
+                    ),
+                  ),
+                ),
+            ],
+          ),
         ),
       ),
     );

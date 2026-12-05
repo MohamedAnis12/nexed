@@ -10,51 +10,51 @@ class CustomDashBoard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Flexible(
-      child: Container(
-        height: 200,
-        width: double.infinity,
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(16),
-          border: BoxBorder.all(color: AppColor.borderColor),
-        ),
-        child: Padding(
-          padding: const EdgeInsets.all(16.0),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              CustomText(
-                text: "FALL 2024 · CS YEAR 2",
-                color: AppColor.textSecondaryColor,
-                fontSize: 16,
+    return Container(
+      width: double.infinity,
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        border: BoxBorder.all(color: AppColor.borderColor),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(16.0),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            CustomText(
+              text: "FALL 2024 · CS YEAR 2",
+              color: AppColor.textSecondaryColor,
+              fontSize: 16,
+            ),
+            Container(
+              decoration: BoxDecoration(
+                color: Color(0xffEFF6FF),
+                borderRadius: BorderRadius.circular(8),
               ),
-              Container(
-                decoration: BoxDecoration(
-                  color: Color(0xffEFF6FF),
-                  borderRadius: BorderRadius.circular(8),
-                ),
-                child: Padding(
-                  padding: const EdgeInsets.all(3),
-                  child: CustomText(
-                    text: "welcome back, Anis 👋",
-                    color: AppColor.appPrimaryColor,
-                  ),
+              child: Padding(
+                padding: const EdgeInsets.all(3),
+                child: CustomText(
+                  text: "welcome back, Anis 👋",
+                  color: AppColor.appPrimaryColor,
                 ),
               ),
-              Gap(5),
-              Row(
+            ),
+            Gap(5),
+            IntrinsicHeight(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   CustomGpaDashboard(),
                   CustomStatisticsDashboard(
-                    mainColor:null,
+                    mainColor: null,
                     text: 'ATTENDANCE',
                     static: '92%',
                   ),
                 ],
               ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );

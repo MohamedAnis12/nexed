@@ -10,35 +10,41 @@ class CustomDashboardCards extends StatelessWidget {
   Widget build(BuildContext context) {
     return Column(
       children: [
-        Row(
-          children: [
-            CustomStatisticsDashboard(
-              mainColor: null,
-              text: 'COURSES',
-              static: '05',
-            ),
-            CustomStatisticsDashboard(
-              mainColor: null,
-              text: 'UPCOMING TASKS',
-              static: '03',
-            ),
-          ],
+        // IntrinsicHeight + stretch keeps both cards in a row the same height.
+        IntrinsicHeight(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              CustomStatisticsDashboard(
+                mainColor: null,
+                text: 'COURSES',
+                static: '05',
+              ),
+              CustomStatisticsDashboard(
+                mainColor: null,
+                text: 'UPCOMING TASKS',
+                static: '03',
+              ),
+            ],
+          ),
         ),
         Gap(5),
-        Row(
-          children: [
-            CustomStatisticsDashboard(
-              mainColor: null,
-              text: 'NOTIFICATIONS',
-              static: '02',
-            ),
-            CustomStatisticsDashboard(
-              mainColor: AppColor.warningColor,
-              text: 'AI ADVISOR SYNC',
-              static: '•OPTIMAL',
-              
-            ),
-          ],
+        IntrinsicHeight(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              CustomStatisticsDashboard(
+                mainColor: null,
+                text: 'NOTIFICATIONS',
+                static: '02',
+              ),
+              CustomStatisticsDashboard(
+                mainColor: AppColor.warningColor,
+                text: 'AI ADVISOR SYNC',
+                static: '•OPTIMAL',
+              ),
+            ],
+          ),
         ),
       ],
     );

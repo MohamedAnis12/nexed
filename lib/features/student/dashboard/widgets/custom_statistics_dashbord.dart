@@ -18,7 +18,8 @@ class CustomStatisticsDashboard extends StatelessWidget {
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 4.0),
         child: Container(
-          height: 100,
+          // Grows when labels wrap on narrow screens instead of overflowing.
+          constraints: const BoxConstraints(minHeight: 100),
           decoration: BoxDecoration(
             color: mainColor == null ? Colors.white : Color(0xffFFFBE8),
             borderRadius: BorderRadius.circular(16),
@@ -27,6 +28,7 @@ class CustomStatisticsDashboard extends StatelessWidget {
           child: Padding(
             padding: const EdgeInsets.all(8.0),
             child: Column(
+              mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisAlignment: MainAxisAlignment.spaceAround,
               children: [

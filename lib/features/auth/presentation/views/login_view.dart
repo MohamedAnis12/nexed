@@ -1,10 +1,10 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:gap/gap.dart';
 import 'package:nexed/core/constants/app_color.dart';
 import 'package:nexed/features/admin/presentation/views/admin_home_view.dart';
 import 'package:nexed/features/auth/presentation/views/sign_up_view.dart';
 import 'package:nexed/features/auth/widgets/custom_login_form.dart';
-import 'package:nexed/features/student/dashboard/presentation/views/dashboard_view.dart';
 import 'package:nexed/features/student/widgets/student_bottom_navbar.dart';
 import 'package:nexed/shared/widgets/custom_text.dart';
 
@@ -58,38 +58,40 @@ class LoginView extends StatelessWidget {
                         ),
                       ),
                     ),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceAround,
-                      children: [
-                        CustomLoginButton(
-                          text: 'admin',
-                          onTap: () {
-                            Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                builder: (_) {
-                                  return AdminHomeView();
-                                },
-                              ),
-                            );
-                          },
-                        ),
-                        CustomLoginButton(
-                          text: 'student',
-                          onTap: () {
-                            Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                builder: (_) {
-                                  return StudentBottomNavbar();
-                                },
-                              ),
-                            );
-                          },
-                        ),
-                        CustomLoginButton(text: 'doctor'),
-                      ],
-                    ),
+                    // Dev-only shortcuts that skip sign-in. kDebugMode is a
+                    // compile-time constant, so these never ship in release.
+                    if (kDebugMode)
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceAround,
+                        children: [
+                          CustomLoginButton(
+                            text: 'admin',
+                            onTap: () {
+                              Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (_) {
+                                    return AdminHomeView();
+                                  },
+                                ),
+                              );
+                            },
+                          ),
+                          CustomLoginButton(
+                            text: 'student',
+                            onTap: () {
+                              Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (_) {
+                                    return StudentBottomNavbar();
+                                  },
+                                ),
+                              );
+                            },
+                          ),
+                        ],
+                      ),
                   ],
                 ),
               ),
