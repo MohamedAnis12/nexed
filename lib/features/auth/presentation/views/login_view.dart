@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:gap/gap.dart';
 import 'package:nexed/core/constants/app_color.dart';
+import 'package:nexed/features/admin/presentation/views/admin_home_view.dart';
 import 'package:nexed/features/auth/presentation/views/sign_up_view.dart';
 import 'package:nexed/features/auth/widgets/custom_login_form.dart';
+import 'package:nexed/features/student/dashboard/presentation/views/dashboard_view.dart';
+import 'package:nexed/features/student/widgets/student_bottom_navbar.dart';
 import 'package:nexed/shared/widgets/custom_text.dart';
 
 class LoginView extends StatelessWidget {
@@ -34,10 +37,7 @@ class LoginView extends StatelessWidget {
                       ),
                     ),
                     const Gap(48),
-                    CustomText(
-                      text: 'Welcome back',
-                      fontSize: 26,
-                    ),
+                    CustomText(text: 'Welcome back', fontSize: 26),
                     const Gap(4),
                     CustomText(
                       text: 'Sign in to continue',
@@ -50,9 +50,7 @@ class LoginView extends StatelessWidget {
                     Center(
                       child: TextButton(
                         onPressed: () => Navigator.of(context).push(
-                          MaterialPageRoute(
-                            builder: (_) => const SignUpView(),
-                          ),
+                          MaterialPageRoute(builder: (_) => const SignUpView()),
                         ),
                         child: Text(
                           "Don't have an account? Sign up",
@@ -60,11 +58,67 @@ class LoginView extends StatelessWidget {
                         ),
                       ),
                     ),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceAround,
+                      children: [
+                        CustomLoginButton(
+                          text: 'admin',
+                          onTap: () {
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (_) {
+                                  return AdminHomeView();
+                                },
+                              ),
+                            );
+                          },
+                        ),
+                        CustomLoginButton(
+                          text: 'student',
+                          onTap: () {
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (_) {
+                                  return StudentBottomNavbar();
+                                },
+                              ),
+                            );
+                          },
+                        ),
+                        CustomLoginButton(text: 'doctor'),
+                      ],
+                    ),
                   ],
                 ),
               ),
             ),
           ),
+        ),
+      ),
+    );
+  }
+}
+
+class CustomLoginButton extends StatelessWidget {
+  const CustomLoginButton({super.key, required this.text, this.onTap});
+  final String text;
+  final void Function()? onTap;
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.all(8.0),
+      child: GestureDetector(
+        onTap: onTap,
+        child: Container(
+          height: 56,
+          width: 100,
+          decoration: BoxDecoration(
+            border: Border.all(color: AppColor.borderColor),
+            borderRadius: BorderRadius.circular(16),
+          ),
+          child: Center(child: Text(text)),
         ),
       ),
     );
