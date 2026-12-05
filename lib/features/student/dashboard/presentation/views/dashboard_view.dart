@@ -21,13 +21,9 @@ class DashboardView extends StatelessWidget {
             Gap(50),
             Row(
               children: [
-                CustomText(text: "Mohamed Anis", fontSize: 24),
+                CustomText(text: "Mohamed Anis", fontSize: 24,fontWeight: FontWeight.bold,),
                 Spacer(),
-                Icon(
-                  Icons.notifications_none_outlined,
-                  color: AppColor.warningColor,
-                  size: 32,
-                ),
+                Image.asset("assets/images/notification.png",width: 24,)
               ],
             ),
             Divider(thickness: 2, color: AppColor.borderColor),
