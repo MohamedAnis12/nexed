@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:gap/gap.dart';
 import 'package:nexed/core/constants/app_color.dart';
 import 'package:nexed/shared/widgets/custom_text.dart';
 
