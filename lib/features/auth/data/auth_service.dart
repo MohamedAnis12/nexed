@@ -26,8 +26,14 @@ class AuthService {
       }
 
       final result = LoginResponse.fromJson(body);
+      // On Android/iOS the refresh token arrives as a Set-Cookie header that
+      // we keep ourselves; on web the browser keeps the cookie.
+      final refreshToken = DioClient.refreshTokenFrom(response.headers);
       // Held in memory only, so the /user/me call below is authorised.
-      await TokenStorage.save(result.accessToken);
+      await TokenStorage.startSession(
+        accessToken: result.accessToken,
+        refreshToken: refreshToken,
+      );
 
       // The token has no role, so ask the server who we are. Without a
       // role we can't pick the right home screen, so don't stay signed in.
@@ -41,7 +47,11 @@ class AuthService {
       }
 
       if (rememberMe) {
-        await TokenStorage.save(result.accessToken, persist: true);
+        await TokenStorage.startSession(
+          accessToken: result.accessToken,
+          refreshToken: refreshToken,
+          remember: true,
+        );
         await TokenStorage.saveRole(role);
       }
       return LoginResponse(
@@ -87,5 +97,18 @@ class AuthService {
     return null;
   }
 
-  Future<void> logout() => TokenStorage.clear();
+  /// Ends the session on the server (clears the refresh cookie) and on the
+  /// device. Signs out locally even when the server can't be reached.
+  Future<void> logout() async {
+    try {
+      await _dio.post(
+        ApiConstants.logout,
+        options: Options(headers: await DioClient.refreshCookieHeader()),
+      );
+    } on DioException {
+      // Offline or already signed out: nothing more to do on the server.
+    } finally {
+      await TokenStorage.clear();
+    }
+  }
 }

@@ -44,7 +44,7 @@ class AdminHomeView extends StatelessWidget {
               _ActionCard(
                 icon: Icons.upload_file,
                 title: 'Bulk upload (Excel)',
-                subtitle: 'Register many students from one Excel sheet',
+                subtitle: 'Register many users at once from an Excel template',
                 onTap: () => Navigator.of(context).push(
                   MaterialPageRoute(builder: (_) => const UploadStudentsView()),
                 ),

@@ -1,8 +1,11 @@
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:nexed/core/storage/token_storage.dart';
 import 'package:nexed/main.dart';
 
 void main() {
+  setUp(TokenStorage.resetForTest);
+
   testWidgets('opens on the login screen when nobody is signed in', (
     tester,
   ) async {

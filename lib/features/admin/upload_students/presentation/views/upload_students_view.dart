@@ -1,42 +1,68 @@
 import 'package:file_picker/file_picker.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/foundation.dart';
 import 'package:gap/gap.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:nexed/core/constants/app_color.dart';
 import 'package:nexed/core/network/dio_client.dart';
-import 'package:nexed/features/admin/upload_students/data/students_upload_service.dart';
+import 'package:nexed/features/admin/upload_students/data/bulk_upload_service.dart';
 import 'package:nexed/shared/widgets/custom_button.dart';
 import 'package:nexed/shared/widgets/custom_text.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 class UploadStudentsView extends StatefulWidget {
-  const UploadStudentsView({super.key});
+  const UploadStudentsView({super.key, this.service});
+
+  /// Injected in tests; defaults to the real server.
+  final BulkUploadService? service;
 
   @override
   State<UploadStudentsView> createState() => _UploadStudentsViewState();
 }
 
 class _UploadStudentsViewState extends State<UploadStudentsView> {
-  static const int _previewRows = 5;
-  static const int _maxListed = 10;
+  static const int _maxListed = 50;
 
-  final _service = StudentsImportService();
+  late final BulkUploadService _service = widget.service ?? BulkUploadService();
 
   String? _fileName;
-  ExcelImport? _import;
+  Uint8List? _bytes;
+  bool _isDownloading = false;
   bool _isUploading = false;
-  int _done = 0;
-  int _total = 0;
-  List<ImportResult>? _results;
+  BulkUploadReport? _report;
 
-  /// Rows of the current file that still need to be sent: all valid rows
-  /// before the first upload, then only the ones that failed. Rows already
-  /// registered are never sent twice.
-  List<ImportRow> _pending = const [];
+  Future<void> _downloadTemplate() async {
+    setState(() => _isDownloading = true);
+    try {
+      if (kIsWeb) {
+        // The browser downloads it straight from the server.
+        final opened = await launchUrl(BulkUploadService.templateUrl);
+        if (!opened) {
+          _showMessage('Could not open the template.', isError: true);
+        }
+        return;
+      }
+      final bytes = await _service.downloadTemplate();
+      final path = await FilePicker.platform.saveFile(
+        dialogTitle: 'Save the template',
+        fileName: BulkUploadService.templateFileName,
+        type: FileType.custom,
+        allowedExtensions: const ['xlsx'],
+        bytes: bytes,
+      );
+      if (path != null) _showMessage('Template saved.');
+    } on ApiException catch (e) {
+      _showMessage(e.message, isError: true);
+    } catch (_) {
+      _showMessage('Could not save the template.', isError: true);
+    } finally {
+      if (mounted) setState(() => _isDownloading = false);
+    }
+  }
 
   Future<void> _pickFile() async {
     try {
       final result = await FilePicker.platform.pickFiles(
         type: FileType.custom,
-        // The excel package reads .xlsx only (not the old .xls format).
         allowedExtensions: const ['xlsx'],
         withData: true,
       );
@@ -44,68 +70,50 @@ class _UploadStudentsViewState extends State<UploadStudentsView> {
 
       final file = result.files.single;
       if (!file.name.toLowerCase().endsWith('.xlsx')) {
-        _showMessage(
-          'Please choose an .xlsx file. Old .xls files must be saved as .xlsx first.',
-          isError: true,
-        );
+        _showMessage('Please choose the .xlsx template.', isError: true);
         return;
       }
-      final bytes = file.bytes;
-      if (bytes == null) {
+      if (file.bytes == null) {
         _showMessage('Could not read the selected file.', isError: true);
         return;
       }
-
-      final parsed = _service.parse(bytes);
       setState(() {
         _fileName = file.name;
-        _import = parsed;
-        _pending = parsed.valid;
-        _results = null;
-        _done = 0;
-        _total = 0;
+        _bytes = file.bytes;
+        _report = null;
       });
-    } on ApiException catch (e) {
-      _showMessage(e.message, isError: true);
     } catch (_) {
       _showMessage('Could not open the file.', isError: true);
     }
   }
 
   Future<void> _upload() async {
-    if (_isUploading || _pending.isEmpty) return;
+    final bytes = _bytes;
+    final name = _fileName;
+    if (bytes == null || name == null || _isUploading) return;
 
-    final rows = _pending;
-    setState(() {
-      _isUploading = true;
-      _done = 0;
-      _total = rows.length;
-      _results = null;
-    });
-
-    final results = await _service.upload(
-      rows,
-      onProgress: (done, total) {
-        if (mounted) setState(() => _done = done);
-      },
-    );
-    if (!mounted) return;
-
-    final failedRows = {
-      for (final r in results.where((r) => !r.success)) r.rowNumber,
-    };
-    setState(() {
-      _isUploading = false;
-      _results = results;
-      _pending = rows.where((r) => failedRows.contains(r.rowNumber)).toList();
-    });
-    final failed = failedRows.length;
-    _showMessage(
-      failed == 0
-          ? 'All ${results.length} accounts were registered.'
-          : '${results.length - failed} registered, $failed failed.',
-      isError: failed > 0,
-    );
+    setState(() => _isUploading = true);
+    try {
+      final report = await _service.upload(bytes, name);
+      if (!mounted) return;
+      setState(() {
+        _report = report;
+        // The server already created these accounts: require a new file
+        // before uploading again, so nothing is submitted twice.
+        _bytes = null;
+      });
+      final failed = report.problems.length;
+      _showMessage(
+        failed == 0
+            ? 'All ${report.added.length} accounts were registered.'
+            : '${report.added.length} registered, $failed failed.',
+        isError: failed > 0,
+      );
+    } on ApiException catch (e) {
+      _showMessage(e.message, isError: true);
+    } finally {
+      if (mounted) setState(() => _isUploading = false);
+    }
   }
 
   void _showMessage(String text, {bool isError = false}) {
@@ -125,15 +133,14 @@ class _UploadStudentsViewState extends State<UploadStudentsView> {
 
   @override
   Widget build(BuildContext context) {
-    final data = _import;
-    final results = _results;
+    final report = _report;
 
     return Scaffold(
       appBar: AppBar(
         backgroundColor: AppColor.backgroundColor,
         elevation: 0,
         scrolledUnderElevation: 0,
-        title: CustomText(text: 'Bulk upload students', fontSize: 20),
+        title: CustomText(text: 'Bulk upload users', fontSize: 20),
       ),
       body: SafeArea(
         child: SingleChildScrollView(
@@ -141,92 +148,70 @@ class _UploadStudentsViewState extends State<UploadStudentsView> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const _ColumnsHint(),
-              const Gap(16),
-              _DropZone(
-                fileName: _fileName,
-                onTap: _isUploading ? null : _pickFile,
-              ),
-              if (data != null) ...[
-                const Gap(20),
-                _Summary(
-                  valid: data.valid.length,
-                  invalid: data.invalid.length,
+              _Step(
+                number: 1,
+                title: 'Download the template',
+                subtitle:
+                    'Fill in one row per user. Columns: name, email, password, '
+                    'phonenumber, national_id, address, gender, birth date, '
+                    'role. Keep the column names as they are.',
+                child: CustomButton(
+                  text: 'DOWNLOAD TEMPLATE',
+                  outlined: true,
+                  isLoading: _isDownloading,
+                  onTap: _downloadTemplate,
                 ),
-                if (data.invalid.isNotEmpty) ...[
+              ),
+              const Gap(20),
+              _Step(
+                number: 2,
+                title: 'Choose the filled-in file',
+                child: _DropZone(
+                  fileName: _fileName,
+                  onTap: _isUploading ? null : _pickFile,
+                ),
+              ),
+              const Gap(20),
+              _Step(
+                number: 3,
+                title: 'Upload',
+                subtitle:
+                    'The server checks every row, creates the valid accounts '
+                    'and lists the rows it could not add.',
+                child: CustomButton(
+                  text: 'UPLOAD AND REGISTER',
+                  isLoading: _isUploading,
+                  onTap: _bytes == null ? null : _upload,
+                ),
+              ),
+              if (report != null) ...[
+                const Gap(24),
+                _Summary(report: report),
+                if (report.problems.isNotEmpty) ...[
                   const Gap(12),
-                  _IssueList(
-                    title: 'Rows with errors (will be skipped)',
+                  _RowList(
+                    title: 'Not added. Fix these rows and upload them again',
                     color: AppColor.errorColor,
                     lines: [
-                      for (final r in data.invalid.take(_maxListed))
-                        'Row ${r.rowNumber}: ${r.error}',
-                      if (data.invalid.length > _maxListed)
-                        '+ ${data.invalid.length - _maxListed} more',
+                      for (final r in report.problems.take(_maxListed))
+                        'Row ${r.row}${r.name.isEmpty ? '' : ' (${r.name})'}: '
+                            '${r.message ?? 'Invalid row'}',
+                      if (report.problems.length > _maxListed)
+                        '+ ${report.problems.length - _maxListed} more',
                     ],
                   ),
                 ],
-                if (data.valid.isNotEmpty) ...[
+                if (report.added.isNotEmpty) ...[
                   const Gap(12),
-                  _PreviewTable(rows: data.valid.take(_previewRows).toList()),
-                  if (data.valid.length > _previewRows) ...[
-                    const Gap(6),
-                    CustomText(
-                      text: 'Showing first $_previewRows rows',
-                      fontSize: 12,
-                      color: AppColor.textMutedColor,
-                    ),
-                  ],
-                  const Gap(20),
-                  if (_isUploading) ...[
-                    LinearProgressIndicator(
-                      value: _total == 0 ? null : _done / _total,
-                      color: AppColor.appPrimaryColor,
-                      backgroundColor: AppColor.borderColor,
-                      minHeight: 6,
-                      borderRadius: BorderRadius.circular(3),
-                    ),
-                    const Gap(8),
-                    CustomText(
-                      text: 'Registering $_done / $_total ...',
-                      fontSize: 14,
-                      color: AppColor.textSecondaryColor,
-                    ),
-                    const Gap(12),
-                  ],
-                  if (_isUploading || _pending.isNotEmpty)
-                    CustomButton(
-                      text: results == null
-                          ? 'REGISTER ${_pending.length} '
-                                '${_pending.length == 1 ? 'ACCOUNT' : 'ACCOUNTS'}'
-                          : 'RETRY ${_pending.length} FAILED',
-                      isLoading: _isUploading,
-                      onTap: _upload,
-                    )
-                  else
-                    CustomText(
-                      text: 'Done. Choose another file to register more.',
-                      fontSize: 14,
-                      color: AppColor.textSecondaryColor,
-                    ),
-                ],
-              ],
-              if (results != null) ...[
-                const Gap(20),
-                _Summary(
-                  valid: results.where((r) => r.success).length,
-                  invalid: results.where((r) => !r.success).length,
-                  validLabel: 'registered',
-                  invalidLabel: 'failed',
-                ),
-                if (results.any((r) => !r.success)) ...[
-                  const Gap(12),
-                  _IssueList(
-                    title: 'Failed',
-                    color: AppColor.errorColor,
+                  _RowList(
+                    title: 'Registered',
+                    color: AppColor.successColor,
                     lines: [
-                      for (final r in results.where((r) => !r.success).take(20))
-                        'Row ${r.rowNumber} (${r.name}): ${r.message}',
+                      for (final r in report.added.take(_maxListed))
+                        'Row ${r.row}: ${r.name} · ${r.email}'
+                            '${r.role == null ? '' : ' · ${r.role}'}',
+                      if (report.added.length > _maxListed)
+                        '+ ${report.added.length - _maxListed} more',
                     ],
                   ),
                 ],
@@ -239,51 +224,48 @@ class _UploadStudentsViewState extends State<UploadStudentsView> {
   }
 }
 
-class _ColumnsHint extends StatelessWidget {
-  const _ColumnsHint();
+class _Step extends StatelessWidget {
+  const _Step({
+    required this.number,
+    required this.title,
+    required this.child,
+    this.subtitle,
+  });
+
+  final int number;
+  final String title;
+  final String? subtitle;
+  final Widget child;
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: const Color(0xffEFF6FF),
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        CustomText(
+          text: '$number. $title',
+          fontSize: 16,
+          fontWeight: FontWeight.w600,
+        ),
+        if (subtitle != null) ...[
+          const Gap(4),
           CustomText(
-            text: 'Each row becomes a new account (same as Sign Up).',
-            fontSize: 14,
-            color: AppColor.appPrimaryColor,
-          ),
-          const Gap(6),
-          CustomText(
-            text:
-                'Excel .xlsx files only. First row = column names.\nRequired: ${StudentsImportService.requiredColumns.join(', ')}\nOptional: ${StudentsImportService.optionalColumns.join(', ')} (role defaults to student)',
+            text: subtitle!,
             fontSize: 13,
             color: AppColor.textSecondaryColor,
           ),
         ],
-      ),
+        const Gap(10),
+        child,
+      ],
     );
   }
 }
 
 class _Summary extends StatelessWidget {
-  const _Summary({
-    required this.valid,
-    required this.invalid,
-    this.validLabel = 'ready',
-    this.invalidLabel = 'with errors',
-  });
+  const _Summary({required this.report});
 
-  final int valid;
-  final int invalid;
-  final String validLabel;
-  final String invalidLabel;
+  final BulkUploadReport report;
 
   @override
   Widget build(BuildContext context) {
@@ -300,15 +282,17 @@ class _Summary extends StatelessWidget {
       spacing: 8,
       runSpacing: 8,
       children: [
-        chip('$valid $validLabel', AppColor.successColor),
-        if (invalid > 0) chip('$invalid $invalidLabel', AppColor.errorColor),
+        chip('${report.totalRows} rows', AppColor.textSecondaryColor),
+        chip('${report.added.length} registered', AppColor.successColor),
+        if (report.problems.isNotEmpty)
+          chip('${report.problems.length} failed', AppColor.errorColor),
       ],
     );
   }
 }
 
-class _IssueList extends StatelessWidget {
-  const _IssueList({
+class _RowList extends StatelessWidget {
+  const _RowList({
     required this.title,
     required this.color,
     required this.lines,
@@ -367,7 +351,7 @@ class _DropZone extends StatelessWidget {
         onTap: onTap,
         child: Container(
           width: double.infinity,
-          padding: const EdgeInsets.symmetric(vertical: 28, horizontal: 16),
+          padding: const EdgeInsets.symmetric(vertical: 24, horizontal: 16),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(16),
             border: Border.all(
@@ -379,16 +363,14 @@ class _DropZone extends StatelessWidget {
             children: [
               Icon(
                 hasFile ? Icons.check_circle_outline : Icons.upload_file,
-                size: 44,
+                size: 40,
                 color: hasFile
                     ? AppColor.successColor
                     : AppColor.appPrimaryColor,
               ),
-              const Gap(10),
+              const Gap(8),
               CustomText(
-                text: hasFile
-                    ? fileName!
-                    : 'Tap to choose an Excel (.xlsx) file',
+                text: hasFile ? fileName! : 'Tap to choose the .xlsx file',
                 fontSize: 16,
               ),
               if (hasFile) ...[
@@ -401,51 +383,6 @@ class _DropZone extends StatelessWidget {
               ],
             ],
           ),
-        ),
-      ),
-    );
-  }
-}
-
-class _PreviewTable extends StatelessWidget {
-  const _PreviewTable({required this.rows});
-
-  final List<ImportRow> rows;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: double.infinity,
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppColor.borderColor),
-      ),
-      child: SingleChildScrollView(
-        scrollDirection: Axis.horizontal,
-        child: DataTable(
-          headingRowColor: WidgetStatePropertyAll(
-            AppColor.appPrimaryColor.withValues(alpha: 0.08),
-          ),
-          columns: const [
-            DataColumn(label: Text('Row')),
-            DataColumn(label: Text('Name')),
-            DataColumn(label: Text('Email')),
-            DataColumn(label: Text('Phone')),
-            DataColumn(label: Text('Role')),
-          ],
-          rows: [
-            for (final r in rows)
-              DataRow(
-                cells: [
-                  DataCell(Text('${r.rowNumber}')),
-                  DataCell(Text(r.name)),
-                  DataCell(Text(r.email)),
-                  DataCell(Text(r.phone)),
-                  DataCell(Text(r.request!.role.name)),
-                ],
-              ),
-          ],
         ),
       ),
     );

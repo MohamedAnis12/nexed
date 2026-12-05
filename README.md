@@ -7,13 +7,15 @@ built with Flutter for **Android, iOS and web**.
 
 | Role | Today |
 |---|---|
-| Admin | Add a single user (student, doctor or admin) and bulk-register accounts from an Excel `.xlsx` sheet |
+| Admin | Add a single user, and bulk-register users from the server's Excel template |
 | Student | Dashboard (sample data for now), Courses, Tasks, Advisor and Profile tabs, log out |
 | Doctor | Placeholder home screen with log out |
 
-Sign-in uses the NexED backend (`lib/core/network/api_constants.dart`).
-"Remember me" keeps the user signed in across restarts; the token is stored
-with `flutter_secure_storage`.
+Sign-in uses the NexED backend (`lib/core/network/api_constants.dart`,
+docs at https://nexed-backend-six.vercel.app/api-docs). Access tokens last
+15 minutes and are renewed automatically from the 30-day `refresh_token`
+cookie (kept by the browser on web, and by the app on Android/iOS). "Remember
+me" keeps the user signed in across restarts, in `flutter_secure_storage`.
 
 ## Requirements
 
@@ -33,12 +35,12 @@ flutter analyze
 In debug builds the login screen shows **admin / student / doctor** shortcut
 buttons that skip sign-in. They are compiled out of release builds.
 
-## Bulk upload sheet
+## Bulk upload
 
-First row is the column names. Required: `name`, `email`, `password`,
-`national_id`, `phonenumber`. Optional: `role` (defaults to student),
-`birth_day`, `birth_month`, `birth_year` or a single `birth_date`, `address`,
-`gender`. Only `.xlsx` files are read; save old `.xls` files as `.xlsx` first.
+Admins download the server's Excel template from the app (**Download
+template**), fill in one row per user (name, email, password, phonenumber,
+national_id, address, gender, birth date, role), and upload it. The server
+creates the valid accounts and reports each row it rejected, by row number.
 
 ## Project layout
 

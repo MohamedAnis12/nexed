@@ -10,12 +10,18 @@ import 'package:nexed/core/storage/token_storage.dart';
 import 'package:nexed/core/utils/validators.dart';
 import 'package:nexed/features/auth/data/auth_service.dart';
 
-/// Answers login with a token and /user/me with [meStatus] and [meBody].
+/// A tiny stand-in for the NexED backend.
 class _FakeServer implements HttpClientAdapter {
-  _FakeServer({required this.meStatus, this.meBody = const {}});
+  _FakeServer({this.meStatus = 200, this.refreshWorks = true});
 
   final int meStatus;
-  final Map<String, dynamic> meBody;
+  final bool refreshWorks;
+
+  /// The access token /user/me currently accepts.
+  String validAccess = 'access-1';
+  final requests = <RequestOptions>[];
+
+  int countOf(String path) => requests.where((r) => r.path == path).length;
 
   @override
   Future<ResponseBody> fetch(
@@ -23,45 +29,59 @@ class _FakeServer implements HttpClientAdapter {
     Stream<Uint8List>? requestStream,
     Future<void>? cancelFuture,
   ) async {
-    final (status, body) = options.path == ApiConstants.login
-        ? (200, {'access_token': 'abc.def.ghi'})
-        : (meStatus, meBody);
-    return ResponseBody.fromString(
-      jsonEncode(body),
-      status,
-      headers: {
-        Headers.contentTypeHeader: [Headers.jsonContentType],
-      },
-    );
+    requests.add(options);
+    ResponseBody json(int status, Object body, [List<String>? cookies]) =>
+        ResponseBody.fromString(
+          jsonEncode(body),
+          status,
+          headers: {
+            Headers.contentTypeHeader: [Headers.jsonContentType],
+            'set-cookie': ?cookies,
+          },
+        );
+
+    switch (options.path) {
+      case ApiConstants.login:
+        return json(
+          200,
+          {'access_token': validAccess},
+          ['refresh_token=refresh-1; Path=/; HttpOnly; Secure'],
+        );
+      case ApiConstants.refresh:
+        final cookie = options.headers['Cookie'];
+        if (!refreshWorks || cookie != 'refresh_token=refresh-1') {
+          return json(401, {'message': 'Invalid or expired refresh token'});
+        }
+        validAccess = 'access-2';
+        return json(200, {'access_token': 'access-2'});
+      case ApiConstants.logout:
+        return json(200, {'message': 'Logout successful'});
+      default:
+        if (meStatus != 200) return json(meStatus, {'message': 'error'});
+        if (options.headers['Authorization'] != 'Bearer $validAccess') {
+          return json(401, {'message': 'Invalid or expired access token'});
+        }
+        return json(200, {
+          'message': 'ok',
+          'userData': {'id': 1, 'name': 'Sara', 'role': 'Staff'},
+        });
+    }
   }
 
   @override
   void close({bool force = false}) {}
 }
 
-AuthService _service(_FakeServer server) {
-  final dio = Dio(BaseOptions(baseUrl: 'https://example.test'))
-    ..httpClientAdapter = server;
-  dio.interceptors.add(
-    InterceptorsWrapper(
-      onRequest: (options, handler) async {
-        final token = await TokenStorage.read();
-        if (token != null) options.headers['Authorization'] = 'Bearer $token';
-        handler.next(options);
-      },
-    ),
-  );
-  return AuthService(dio: dio);
-}
-
 void main() {
-  setUp(() async {
+  setUp(() {
     FlutterSecureStorage.setMockInitialValues({});
-    await TokenStorage.clear();
+    TokenStorage.resetForTest();
   });
 
   test('does not stay signed in when the account cannot be loaded', () async {
-    final auth = _service(_FakeServer(meStatus: 500));
+    final auth = AuthService(
+      dio: DioClient.test(_FakeServer(meStatus: 500)).dio,
+    );
 
     await expectLater(
       auth.login(email: 'a@uni.edu', password: 'secret1', rememberMe: true),
@@ -71,24 +91,73 @@ void main() {
     expect(await TokenStorage.readRole(), isNull);
   });
 
-  test('remembers token and role only when asked', () async {
-    final server = _FakeServer(
-      meStatus: 200,
-      meBody: {
-        'user': {'role': 'Doctor'},
-      },
-    );
+  test('keeps the refresh cookie and remembers only when asked', () async {
+    final client = DioClient.test(_FakeServer());
 
-    final result = await _service(server)
+    final result = await AuthService(dio: client.dio)
         .login(email: 'a@uni.edu', password: 'secret1', rememberMe: true);
-    expect(result.user.role, 'doctor');
-    expect(await TokenStorage.readRole(), 'doctor');
+    expect(result.user.role, 'staff');
+    expect(await TokenStorage.readRefreshToken(), 'refresh-1');
+    expect(await TokenStorage.readRole(), 'staff');
+
+    // A new run of the app finds the remembered session.
+    TokenStorage.resetForTest();
+    expect(await TokenStorage.read(), 'access-1');
+    expect(await TokenStorage.readRefreshToken(), 'refresh-1');
 
     await TokenStorage.clear();
-    await _service(server)
-        .login(email: 'a@uni.edu', password: 'secret1', rememberMe: false);
-    expect(await TokenStorage.read(), 'abc.def.ghi'); // in memory
-    expect(await TokenStorage.readRole(), isNull); // nothing on disk
+    await AuthService(dio: client.dio)
+        .login(email: 'a@uni.edu', password: 'secret1');
+    TokenStorage.resetForTest(); // restart: nothing was written to disk
+    expect(await TokenStorage.read(), isNull);
+  });
+
+  test('renews an expired access token and retries the request', () async {
+    final server = _FakeServer();
+    final client = DioClient.test(server);
+    await AuthService(dio: client.dio)
+        .login(email: 'a@uni.edu', password: 'secret1');
+
+    server.validAccess = 'access-expired'; // the 15 minutes are up
+    final calls = await Future.wait([
+      client.dio.get(ApiConstants.me),
+      client.dio.get(ApiConstants.me),
+    ]);
+
+    expect(calls.map((r) => r.statusCode), [200, 200]);
+    expect(server.countOf(ApiConstants.refresh), 1); // shared by both calls
+    expect(await TokenStorage.read(), 'access-2');
+  });
+
+  test('signs out when the refresh token is rejected too', () async {
+    final server = _FakeServer(refreshWorks: false);
+    final client = DioClient.test(server);
+    var expired = false;
+    DioClient.onSessionExpired = () => expired = true;
+    addTearDown(() => DioClient.onSessionExpired = null);
+    await AuthService(dio: client.dio)
+        .login(email: 'a@uni.edu', password: 'secret1');
+
+    server.validAccess = 'access-expired';
+    await expectLater(
+      client.dio.get(ApiConstants.me),
+      throwsA(isA<DioException>()),
+    );
+    expect(expired, isTrue);
+    expect(await TokenStorage.read(), isNull);
+  });
+
+  test('logout tells the server, with the refresh cookie', () async {
+    final server = _FakeServer();
+    final auth = AuthService(dio: DioClient.test(server).dio);
+    await auth.login(email: 'a@uni.edu', password: 'secret1');
+
+    await auth.logout();
+
+    final call = server.requests.last;
+    expect(call.path, ApiConstants.logout);
+    expect(call.headers['Cookie'], 'refresh_token=refresh-1');
+    expect(await TokenStorage.read(), isNull);
   });
 
   test('email validation', () {
