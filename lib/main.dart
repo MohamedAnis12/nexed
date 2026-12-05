@@ -78,7 +78,7 @@ class _AuthGateState extends State<AuthGate> {
           );
         }
         final role = snapshot.data;
-        return role == null ? const LoginView() : AppNavigator.homeFor(role);
+        return AppNavigator.homeFor(role) ?? const LoginView();
       },
     );
   }

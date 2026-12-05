@@ -3,6 +3,7 @@ import 'package:nexed/core/network/api_constants.dart';
 import 'package:nexed/core/network/dio_client.dart';
 import 'package:nexed/core/storage/token_storage.dart';
 import 'package:nexed/features/auth/data/auth_models.dart';
+import 'package:nexed/features/auth/data/sign_up_service.dart';
 
 class AuthService {
   AuthService({Dio? dio}) : _dio = dio ?? DioClient.instance.dio;
@@ -37,12 +38,19 @@ class AuthService {
 
       // The token has no role, so ask the server who we are. Without a
       // role we can't pick the right home screen, so don't stay signed in.
-      final role = await _fetchRole() ?? result.user.role;
-      if (role == null) {
+      final rawRole = await _fetchRole() ?? result.user.role;
+      if (rawRole == null) {
         await TokenStorage.clear();
         throw ApiException(
           'Signed in, but your account details could not be loaded. '
           'Please try again.',
+        );
+      }
+      final role = UserRole.tryParse(rawRole)?.name;
+      if (role == null) {
+        await TokenStorage.clear();
+        throw ApiException(
+          'Your account role "$rawRole" is not supported in this app yet.',
         );
       }
 

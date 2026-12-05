@@ -17,15 +17,15 @@ void main() {
     expect(find.text('SIGN IN →'), findsOneWidget);
   });
 
-  testWidgets('opens the doctor home for a remembered doctor', (tester) async {
+  testWidgets('opens the staff home for remembered staff', (tester) async {
     FlutterSecureStorage.setMockInitialValues({
       'access_token': 'token',
-      'user_role': 'doctor',
+      'user_role': 'staff',
     });
     await tester.pumpWidget(const NexED());
     await tester.pumpAndSettle();
 
-    expect(find.text('Doctor tools are coming soon.'), findsOneWidget);
+    expect(find.text('Staff tools are coming soon.'), findsOneWidget);
   });
 
   testWidgets('opens the student home for a remembered student', (
@@ -39,6 +39,32 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('QUICK ACTIONS'), findsOneWidget);
+  });
+
+  testWidgets('opens the employee home for a remembered employee', (
+    tester,
+  ) async {
+    FlutterSecureStorage.setMockInitialValues({
+      'access_token': 'token',
+      'user_role': 'employee',
+    });
+    await tester.pumpWidget(const NexED());
+    await tester.pumpAndSettle();
+
+    expect(find.text('Employee tools are coming soon.'), findsOneWidget);
+  });
+
+  testWidgets('a stored role the app does not know opens login', (
+    tester,
+  ) async {
+    FlutterSecureStorage.setMockInitialValues({
+      'access_token': 'token',
+      'user_role': 'doctor',
+    });
+    await tester.pumpWidget(const NexED());
+    await tester.pumpAndSettle();
+
+    expect(find.text('Welcome back'), findsOneWidget);
   });
 
   testWidgets('"Forgot?" explains how to reset the password', (tester) async {

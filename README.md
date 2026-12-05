@@ -1,6 +1,6 @@
 # NexED
 
-AI-powered university management app for students, doctors and admins,
+AI-powered university management app for students, staff, employees and admins,
 built with Flutter for **Android, iOS and web**.
 
 ## What's in the app
@@ -9,7 +9,7 @@ built with Flutter for **Android, iOS and web**.
 |---|---|
 | Admin | Add a single user, and bulk-register users from the server's Excel template |
 | Student | Dashboard (sample data for now), Courses, Tasks, Advisor and Profile tabs, log out |
-| Doctor | Placeholder home screen with log out |
+| Staff, Employee | Placeholder home screen with log out |
 
 Sign-in uses the NexED backend (`lib/core/network/api_constants.dart`,
 docs at https://nexed-backend-six.vercel.app/api-docs). Access tokens last
@@ -32,7 +32,7 @@ flutter test
 flutter analyze
 ```
 
-In debug builds the login screen shows **admin / student / doctor** shortcut
+In debug builds the login screen shows **admin / student / staff** shortcut
 buttons that skip sign-in. They are compiled out of release builds.
 
 ## Bulk upload
@@ -52,7 +52,7 @@ lib/
     auth/     login, sign up
     admin/    admin home, Excel bulk upload
     student/  dashboard and tabs
-    doctor/   doctor home
+    staff/    staff and employee home
 ```
 
 ## Releasing

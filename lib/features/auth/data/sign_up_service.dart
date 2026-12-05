@@ -2,12 +2,25 @@ import 'package:dio/dio.dart';
 import 'package:nexed/core/network/api_constants.dart';
 import 'package:nexed/core/network/dio_client.dart';
 
+/// The backend's roles (`UserRole` in the API docs), spelled exactly as
+/// the API sends and expects them.
 enum UserRole {
   student,
-  doctor,
+  staff,
+  employee,
   admin;
 
   String get label => name[0].toUpperCase() + name.substring(1);
+
+  /// The role for an API value such as `"staff"` (any letter case), or null
+  /// when the app doesn't know it.
+  static UserRole? tryParse(String? value) {
+    final v = value?.trim().toLowerCase();
+    for (final role in values) {
+      if (role.name == v) return role;
+    }
+    return null;
+  }
 }
 
 class SignUpRequest {
@@ -38,7 +51,6 @@ class SignUpRequest {
   final String? address;
   final String? gender;
   final String? profileImage;
-
 
   Map<String, dynamic> toJson() {
     final map = <String, dynamic>{

@@ -9,12 +9,18 @@ import 'package:nexed/core/network/dio_client.dart';
 import 'package:nexed/core/storage/token_storage.dart';
 import 'package:nexed/core/utils/validators.dart';
 import 'package:nexed/features/auth/data/auth_service.dart';
+import 'package:nexed/features/auth/data/sign_up_service.dart';
 
 /// A tiny stand-in for the NexED backend.
 class _FakeServer implements HttpClientAdapter {
-  _FakeServer({this.meStatus = 200, this.refreshWorks = true});
+  _FakeServer({
+    this.meStatus = 200,
+    this.refreshWorks = true,
+    this.role = 'Staff',
+  });
 
   final int meStatus;
+  final String role;
   final bool refreshWorks;
 
   /// The access token /user/me currently accepts.
@@ -63,7 +69,7 @@ class _FakeServer implements HttpClientAdapter {
         }
         return json(200, {
           'message': 'ok',
-          'userData': {'id': 1, 'name': 'Sara', 'role': 'Staff'},
+          'userData': {'id': 1, 'name': 'Sara', 'role': role},
         });
     }
   }
@@ -157,6 +163,36 @@ void main() {
     final call = server.requests.last;
     expect(call.path, ApiConstants.logout);
     expect(call.headers['Cookie'], 'refresh_token=refresh-1');
+    expect(await TokenStorage.read(), isNull);
+  });
+
+  test('app roles are exactly the API roles', () {
+    // UserRole enum in https://nexed-backend-six.vercel.app/api-docs
+    expect(UserRole.values.map((r) => r.name), [
+      'student',
+      'staff',
+      'employee',
+      'admin',
+    ]);
+    expect(UserRole.tryParse('Employee'), UserRole.employee);
+    expect(UserRole.tryParse('doctor'), isNull);
+  });
+
+  test('refuses to sign in a role the app does not know', () async {
+    final auth = AuthService(
+      dio: DioClient.test(_FakeServer(role: 'doctor')).dio,
+    );
+
+    await expectLater(
+      auth.login(email: 'a@uni.edu', password: 'secret1', rememberMe: true),
+      throwsA(
+        isA<ApiException>().having(
+          (e) => e.message,
+          'message',
+          contains('not supported'),
+        ),
+      ),
+    );
     expect(await TokenStorage.read(), isNull);
   });
 

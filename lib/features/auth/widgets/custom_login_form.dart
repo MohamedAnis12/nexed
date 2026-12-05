@@ -44,7 +44,8 @@ class _CustomLoginFormState extends State<CustomLoginForm> {
       );
       if (!mounted) return;
 
-      final home = AppNavigator.homeFor(result.user.role);
+      // AuthService only signs in users whose role the app knows.
+      final home = AppNavigator.homeFor(result.user.role)!;
 
       Navigator.of(context)
           .pushReplacement(MaterialPageRoute(builder: (_) => home));

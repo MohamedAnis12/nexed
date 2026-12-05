@@ -33,7 +33,8 @@ class AdminHomeView extends StatelessWidget {
               _ActionCard(
                 icon: Icons.person_add_alt_1_outlined,
                 title: 'Add user',
-                subtitle: 'Create a single student, doctor or admin account',
+                subtitle:
+                    'Create one student, staff, employee or admin account',
                 onTap: () => Navigator.of(context).push(
                   MaterialPageRoute(
                     builder: (_) => const SignUpView(isAdminMode: true),
