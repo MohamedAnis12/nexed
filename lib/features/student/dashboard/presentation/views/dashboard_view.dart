@@ -15,50 +15,51 @@ class DashboardView extends StatelessWidget {
     return Scaffold(
       body: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 16.0),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Gap(50),
-            Row(
-              children: [
-                CustomText(text: "Mohamed Anis", fontSize: 24,fontWeight: FontWeight.bold,),
-                Spacer(),
-                Image.asset("assets/images/notification.png",width: 24,)
-              ],
-            ),
-            Divider(thickness: 2, color: AppColor.borderColor),
-            Gap(20),
-            CustomDashBoard(),
-            Gap(5),
-            CustomDashboardCards(),
-            Gap(5),
-            CustomText(
-              text: "QUICK ACTIONS",
-              color: AppColor.textSecondaryColor,
-            ),
-            Gap(5),
-            Row(
-              children: [
-                CustomDashBoardButton(
-                  color: AppColor.appPrimaryColor,
-                  text: 'View Courses',
-                ),
-                CustomDashBoardButton(color: null, text: 'View Tasks'),
-              ],
-            ),
-            Gap(5),
-            Row(
-              children: [
-                CustomDashBoardButton(
-                  color: AppColor.aiAccentColor,
-                  text: '✦ AI Copilot',
-                ),
-                CustomDashBoardButton(color: null, text: 'Timetable'),
-              ],
-            ),
-            Gap(10),
-            CustomDeadLineCard(),
-          ],
+        child: SafeArea(
+          child: ListView(
+            //crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  CustomText(text: "Mohamed Anis", fontSize: 18,fontWeight: FontWeight.bold,),
+                  Spacer(),
+                  Image.asset("assets/images/notification.png",width: 24,)
+                ],
+              ),
+              Divider(thickness: 2, color: AppColor.borderColor),
+              Gap(20),
+              CustomDashBoard(),
+              Gap(5),
+              CustomDashboardCards(),
+              Gap(5),
+              CustomText(
+                text: "QUICK ACTIONS",
+                color: AppColor.textSecondaryColor,
+              ),
+              Gap(5),
+              Row(
+                children: [
+                  CustomDashBoardButton(
+                    color: AppColor.appPrimaryColor,
+                    text: 'View Courses',
+                  ),
+                  CustomDashBoardButton(color: null, text: 'View Tasks'),
+                ],
+              ),
+              Gap(5),
+              Row(
+                children: [
+                  CustomDashBoardButton(
+                    color: AppColor.aiAccentColor,
+                    text: '✦ AI Copilot',
+                  ),
+                  CustomDashBoardButton(color: null, text: 'Timetable'),
+                ],
+              ),
+              Gap(10),
+              CustomDeadLineCard(),
+            ],
+          ),
         ),
       ),
     );
