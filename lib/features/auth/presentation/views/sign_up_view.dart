@@ -6,10 +6,10 @@ import 'package:nexed/core/network/dio_client.dart';
 import 'package:nexed/core/utils/validators.dart';
 import 'package:nexed/features/auth/data/sign_up_service.dart';
 import 'package:nexed/features/auth/widgets/custom_text_form_field.dart';
-import 'package:nexed/shared/widgets/p_button.dart';
-import 'package:nexed/shared/widgets/p_text.dart';
-import 'package:nexed/shared/widgets/custom_app_bar.dart';
-import 'package:nexed/shared/widgets/toasters_util.dart';
+import 'package:nexed/core/widgets/p_button.dart';
+import 'package:nexed/core/widgets/p_text.dart';
+import 'package:nexed/core/widgets/custom_app_bar.dart';
+import 'package:nexed/core/widgets/toasters_util.dart';
 
 class SignUpView extends StatefulWidget {
   const SignUpView({super.key, this.isAdminMode = false});

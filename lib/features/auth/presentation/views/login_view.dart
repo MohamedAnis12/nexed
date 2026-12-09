@@ -8,7 +8,7 @@ import 'package:nexed/features/auth/data/sign_up_service.dart';
 import 'package:nexed/features/staff/presentation/views/staff_home_view.dart';
 import 'package:nexed/features/auth/widgets/custom_login_form.dart';
 import 'package:nexed/features/student/widgets/student_bottom_navbar.dart';
-import 'package:nexed/shared/widgets/p_text.dart';
+import 'package:nexed/core/widgets/p_text.dart';
 
 class LoginView extends StatelessWidget {
   const LoginView({super.key});

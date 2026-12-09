@@ -5,10 +5,10 @@ import 'package:nexed/core/navigation/app_navigator.dart';
 import 'package:nexed/core/network/dio_client.dart';
 import 'package:nexed/features/auth/data/auth_service.dart';
 import 'package:nexed/features/auth/widgets/custom_text_form_field.dart';
-import 'package:nexed/shared/widgets/p_button.dart';
-import 'package:nexed/shared/widgets/p_text.dart';
-import 'package:nexed/shared/widgets/toasters_util.dart';
-import 'package:nexed/shared/widgets/p_alert_dialog.dart';
+import 'package:nexed/core/widgets/p_button.dart';
+import 'package:nexed/core/widgets/p_text.dart';
+import 'package:nexed/core/widgets/toasters_util.dart';
+import 'package:nexed/core/widgets/p_alert_dialog.dart';
 
 class CustomLoginForm extends StatefulWidget {
   const CustomLoginForm({super.key});
