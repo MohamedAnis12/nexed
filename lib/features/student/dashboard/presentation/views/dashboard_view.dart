@@ -5,7 +5,7 @@ import 'package:nexed/features/student/dashboard/widgets/custom_dash_board_butto
 import 'package:nexed/features/student/dashboard/widgets/custom_dashboard_cards.dart';
 import 'package:nexed/features/student/dashboard/widgets/custom_dashbord.dart';
 import 'package:nexed/features/student/dashboard/widgets/custom_dead_line_card.dart';
-import 'package:nexed/shared/widgets/p_text.dart';
+import 'package:nexed/core/widgets/p_text.dart';
 
 class DashboardView extends StatelessWidget {
   const DashboardView({super.key});

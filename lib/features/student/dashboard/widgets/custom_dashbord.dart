@@ -3,7 +3,7 @@ import 'package:gap/gap.dart';
 import 'package:nexed/core/constants/constants.dart';
 import 'package:nexed/features/student/dashboard/widgets/custom_gpa_dashbord.dart';
 import 'package:nexed/features/student/dashboard/widgets/custom_statistics_dashbord.dart';
-import 'package:nexed/shared/widgets/p_text.dart';
+import 'package:nexed/core/widgets/p_text.dart';
 
 class CustomDashBoard extends StatelessWidget {
   const new({super.key});

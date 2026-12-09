@@ -4,9 +4,9 @@ import 'package:nexed/core/constants/constants.dart';
 import 'package:nexed/core/navigation/app_navigator.dart';
 import 'package:nexed/features/student/profile/widgets/course_grade_card.dart';
 import 'package:nexed/features/student/profile/widgets/overall_gpa_card.dart';
-import 'package:nexed/shared/widgets/p_button.dart';
-import 'package:nexed/shared/widgets/p_text.dart';
-import 'package:nexed/shared/widgets/p_alert_dialog.dart';
+import 'package:nexed/core/widgets/p_button.dart';
+import 'package:nexed/core/widgets/p_text.dart';
+import 'package:nexed/core/widgets/p_alert_dialog.dart';
 
 class ProfileView extends StatelessWidget {
   const ProfileView({super.key});

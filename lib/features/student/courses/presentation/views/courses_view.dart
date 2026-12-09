@@ -2,7 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:gap/gap.dart';
 import 'package:nexed/core/constants/constants.dart';
 import 'package:nexed/features/student/courses/widgets/course_card.dart';
-import 'package:nexed/shared/widgets/p_text.dart';
+import 'package:nexed/core/widgets/p_text.dart';
 
 class CoursesView extends StatelessWidget {
   const CoursesView({super.key});
