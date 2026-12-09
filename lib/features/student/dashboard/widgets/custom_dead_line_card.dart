@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:gap/gap.dart';
-import 'package:nexed/core/constants/app_color.dart';
-import 'package:nexed/shared/widgets/custom_text.dart';
+import 'package:nexed/core/constants/constants.dart';
+import 'package:nexed/shared/widgets/p_text.dart';
 
 class CustomDeadLineCard extends StatelessWidget {
   const new({super.key});
@@ -13,7 +13,7 @@ class CustomDeadLineCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColor.borderColor),
+        border: Border.all(color: Constants.borderColor),
       ),
       child: Padding(
         padding: const EdgeInsets.all(8.0),
@@ -24,17 +24,26 @@ class CustomDeadLineCard extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Flexible(
-                  child: CustomText(
-                    text: "NEXT DEADLINE",
-                    color: AppColor.textSecondaryColor,
+                  child: PText(
+                    title: "NEXT DEADLINE",
+                    customFontSize: 18,
+                    fontColor: Constants.textSecondaryColor,
+                    fontWeight: FontWeight.w400,
                   ),
                 ),
-                CustomText(text: "IN 2 DAYS", color: AppColor.errorColor),
+                PText(
+                  title: "IN 2 DAYS",
+                  customFontSize: 18,
+                  fontColor: Constants.errorColor,
+                  fontWeight: FontWeight.w400,
+                ),
               ],
             ),
             Gap(5),
-            CustomText(
-              text: "CS-301: Problem Set 4 (AVL Trees)",
+            PText(
+              title: "CS-301: Problem Set 4 (AVL Trees)",
+              customFontSize: 18,
+              fontColor: Constants.textPrimaryColor,
               fontWeight: FontWeight.bold,
             ),
             Gap(5),
@@ -42,7 +51,7 @@ class CustomDeadLineCard extends StatelessWidget {
               value: 0.7, // 70% progress
               backgroundColor: Colors.grey.shade200,
               valueColor: AlwaysStoppedAnimation<Color>(
-                AppColor.appPrimaryColor,
+                Constants.appPrimaryColor,
               ),
               minHeight: 8,
               borderRadius: BorderRadius.circular(10),

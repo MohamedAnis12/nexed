@@ -1,8 +1,7 @@
-
 import 'package:material_ui/material_ui.dart';
-import 'package:nexed/core/constants/app_color.dart';
-import 'package:nexed/shared/widgets/custom_text.dart';
-import 'package:nexed/shared/widgets/custom_button.dart';
+import 'package:nexed/core/constants/constants.dart';
+import 'package:nexed/shared/widgets/p_text.dart';
+import 'package:nexed/shared/widgets/p_button.dart';
 
 class CourseCard extends StatelessWidget {
   const CourseCard({
@@ -44,17 +43,18 @@ class CourseCard extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Flexible(
-                child: CustomText(
-                  text: '$code // $credit',
-                  fontSize: 13,
-                  color: AppColor.textSecondaryColor,
+                child: PText(
+                  title: '$code // $credit',
+                  customFontSize: 13,
+                  fontColor: Constants.textSecondaryColor,
+                  fontWeight: FontWeight.w400,
                 ),
               ),
               const SizedBox(width: 8),
-              CustomText(
-                text: section,
-                fontSize: 13,
-                color: AppColor.textSecondaryColor,
+              PText(
+                title: section,
+                customFontSize: 13,
+                fontColor: Constants.textSecondaryColor,
                 fontWeight: FontWeight.w600,
               ),
             ],
@@ -63,19 +63,21 @@ class CourseCard extends StatelessWidget {
           const SizedBox(height: 12),
 
           // Course Name
-          CustomText(
-            text: name,
-            fontSize: 20,
+          PText(
+            title: name,
+            customFontSize: 20,
+            fontColor: Constants.textPrimaryColor,
             fontWeight: FontWeight.bold,
           ),
 
           const SizedBox(height: 8),
 
           // Doctor & Location
-          CustomText(
-            text: '$doctor · $location',
-            fontSize: 14,
-            color: AppColor.textSecondaryColor,
+          PText(
+            title: '$doctor · $location',
+            customFontSize: 14,
+            fontColor: Constants.textSecondaryColor,
+            fontWeight: FontWeight.w400,
           ),
 
           const SizedBox(height: 14),
@@ -84,15 +86,16 @@ class CourseCard extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const CustomText(
-                text: 'PROGRESS',
-                fontSize: 13,
-                color: AppColor.textSecondaryColor,
+              const PText(
+                title: 'PROGRESS',
+                customFontSize: 13,
+                fontColor: Constants.textSecondaryColor,
+                fontWeight: FontWeight.w400,
               ),
-              CustomText(
-                text: '${(progress * 100).toInt()}%',
-                fontSize: 13,
-                color: AppColor.textSecondaryColor,
+              PText(
+                title: '${(progress * 100).toInt()}%',
+                customFontSize: 13,
+                fontColor: Constants.textSecondaryColor,
                 fontWeight: FontWeight.bold,
               ),
             ],
@@ -106,9 +109,9 @@ class CourseCard extends StatelessWidget {
             child: LinearProgressIndicator(
               value: progress.clamp(0.0, 1.0),
               minHeight: 5,
-              backgroundColor: AppColor.borderColor,
+              backgroundColor: Constants.borderColor,
               valueColor: const AlwaysStoppedAnimation(
-                AppColor.appPrimaryColor,
+                Constants.appPrimaryColor,
               ),
             ),
           ),
@@ -116,14 +119,14 @@ class CourseCard extends StatelessWidget {
           const SizedBox(height: 10),
 
           // Details Button
-          CustomButton(
-            text: '[ VIEW COURSE DETAILS → ]',
+          PButton(
+            title: '[ VIEW COURSE DETAILS → ]',
+            onPressed: onTap,
+            style: isHighlighted ? PStyle.primary : PStyle.secondary,
+            isFitWidth: true,
             height: 42,
-            fontSize: 14,
-            outlined: !isHighlighted,
-            outlinedTextColor: AppColor.textPrimaryColor,
-            outlinedBorderColor: AppColor.borderColor,
-            onTap: onTap,
+            textColor: isHighlighted ? null : Constants.textPrimaryColor,
+            borderColor: isHighlighted ? null : Constants.borderColor,
           ),
         ],
       ),

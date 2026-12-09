@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:nexed/core/constants/app_color.dart';
-import 'package:nexed/shared/widgets/custom_text.dart';
+import 'package:nexed/core/constants/constants.dart';
+import 'package:nexed/shared/widgets/p_text.dart';
 
 class OverallGpaCard extends StatelessWidget {
   const OverallGpaCard({super.key});
@@ -13,7 +13,7 @@ class OverallGpaCard extends StatelessWidget {
       constraints: const BoxConstraints(minHeight: 190),
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppColor.appPrimaryColor,
+        color: Constants.appPrimaryColor,
         borderRadius: BorderRadius.circular(28),
         border: Border.all(color: Colors.white, width: 1),
       ),
@@ -25,12 +25,18 @@ class OverallGpaCard extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Flexible(
-                child: CustomText(text: "OVERALL GPA", color: Colors.white),
+                child: PText(
+                  title: "OVERALL GPA",
+                  customFontSize: 18,
+                  fontColor: Colors.white,
+                  fontWeight: FontWeight.w400,
+                ),
               ),
               const SizedBox(width: 8),
-              CustomText(
-                text: "HONOR ROLL",
-                color: AppColor.aiAccentColor,
+              PText(
+                title: "HONOR ROLL",
+                customFontSize: 18,
+                fontColor: Constants.aiAccentColor,
                 fontWeight: FontWeight.bold,
               ),
             ],
@@ -40,10 +46,10 @@ class OverallGpaCard extends StatelessWidget {
           const FittedBox(
             fit: BoxFit.scaleDown,
             alignment: Alignment.centerLeft,
-            child: CustomText(
-              text: '3.84 / 4.00',
-              fontSize: 42,
-              color: Colors.white,
+            child: PText(
+              title: '3.84 / 4.00',
+              customFontSize: 42,
+              fontColor: Colors.white,
               fontWeight: FontWeight.bold,
             ),
           ),
@@ -51,10 +57,11 @@ class OverallGpaCard extends StatelessWidget {
 
           const Align(
             alignment: Alignment.centerRight,
-            child: CustomText(
-              text: '18 CREDITS',
-              fontSize: 16,
-              color: Colors.white,
+            child: PText(
+              title: '18 CREDITS',
+              customFontSize: 16,
+              fontColor: Colors.white,
+              fontWeight: FontWeight.w400,
             ),
           ),
         ],

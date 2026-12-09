@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:nexed/core/constants/app_color.dart';
-import 'package:nexed/shared/widgets/custom_text.dart';
+import 'package:nexed/core/constants/constants.dart';
+import 'package:nexed/shared/widgets/p_text.dart';
 
 class CourseGradeCard extends StatelessWidget {
   const CourseGradeCard({
@@ -26,9 +26,10 @@ class CourseGradeCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          CustomText(
-            text: courseName,
-            fontSize: 20,
+          PText(
+            title: courseName,
+            customFontSize: 20,
+            fontColor: Constants.textPrimaryColor,
             fontWeight: FontWeight.bold,
           ),
 
@@ -40,10 +41,10 @@ class CourseGradeCard extends StatelessWidget {
               color: const Color(0xffEFF6FF),
               borderRadius: BorderRadius.circular(12),
             ),
-            child: CustomText(
-              text: grade,
-              fontSize: 16,
-              color: AppColor.appPrimaryColor,
+            child: PText(
+              title: grade,
+              customFontSize: 16,
+              fontColor: Constants.appPrimaryColor,
               fontWeight: FontWeight.bold,
             ),
           ),
@@ -56,10 +57,11 @@ class CourseGradeCard extends StatelessWidget {
             runSpacing: 6,
             children: [
               for (final detail in details)
-                CustomText(
-                  text: detail,
-                  fontSize: 15,
-                  color: AppColor.textSecondaryColor,
+                PText(
+                  title: detail,
+                  customFontSize: 15,
+                  fontColor: Constants.textSecondaryColor,
+                  fontWeight: FontWeight.w400,
                 ),
             ],
           ),

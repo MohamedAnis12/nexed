@@ -1,8 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:gap/gap.dart';
-import 'package:nexed/core/constants/app_color.dart';
+import 'package:nexed/core/constants/constants.dart';
 import 'package:nexed/features/student/courses/widgets/course_card.dart';
-import 'package:nexed/shared/widgets/custom_text.dart';
+import 'package:nexed/shared/widgets/p_text.dart';
 
 class CoursesView extends StatelessWidget {
   const CoursesView({super.key});
@@ -23,20 +23,23 @@ class CoursesView extends StatelessWidget {
                     Row(
                       children: [
                         Expanded(
-                          child: CustomText(
-                            text: "ENROLLED COURSES",
-                            fontSize: 18,
+                          child: PText(
+                            title: "ENROLLED COURSES",
+                            customFontSize: 18,
+                            fontColor: Constants.textPrimaryColor,
                             fontWeight: FontWeight.bold,
                           ),
                         ),
                         Gap(8),
-                        CustomText(
-                          text: "5 ACTIVE",
-                          color: AppColor.appPrimaryColor,
+                        PText(
+                          title: "5 ACTIVE",
+                          customFontSize: 18,
+                          fontColor: Constants.appPrimaryColor,
+                          fontWeight: FontWeight.w400,
                         ),
                       ],
                     ),
-                    Divider(thickness: 2, color: AppColor.borderColor),
+                    Divider(thickness: 2, color: Constants.borderColor),
                     Gap(20),
                     Container(
                       width: double.infinity,
@@ -46,10 +49,11 @@ class CoursesView extends StatelessWidget {
                         color: const Color(0xffE0E7F0),
                         borderRadius: BorderRadius.circular(9),
                       ),
-                      child: const CustomText(
-                        text: '18 Credit hours enrolled',
-                        fontSize: 12,
-                        color: AppColor.textSecondaryColor,
+                      child: const PText(
+                        title: '18 Credit hours enrolled',
+                        customFontSize: 12,
+                        fontColor: Constants.textSecondaryColor,
+                        fontWeight: FontWeight.w400,
                       ),
                     ),
 

@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:nexed/core/constants/app_color.dart';
-import 'package:nexed/shared/widgets/custom_text.dart';
+import 'package:nexed/core/constants/constants.dart';
+import 'package:nexed/shared/widgets/p_text.dart';
 
 class CustomStatisticsDashboard extends StatelessWidget {
   const CustomStatisticsDashboard({
@@ -25,7 +25,7 @@ class CustomStatisticsDashboard extends StatelessWidget {
           decoration: BoxDecoration(
             color: mainColor == null ? Colors.white : Color(0xffFFFBE8),
             borderRadius: BorderRadius.circular(16),
-            border: BoxBorder.all(color: mainColor ?? AppColor.borderColor),
+            border: BoxBorder.all(color: mainColor ?? Constants.borderColor),
           ),
           child: Padding(
             padding: const EdgeInsets.all(8.0),
@@ -34,10 +34,11 @@ class CustomStatisticsDashboard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisAlignment: MainAxisAlignment.spaceAround,
               children: [
-                CustomText(
-                  text: text,
-                  fontSize: 16,
-                  color: AppColor.textSecondaryColor,
+                PText(
+                  title: text,
+                  customFontSize: 16,
+                  fontColor: Constants.textSecondaryColor,
+                  fontWeight: FontWeight.w400,
                 ),
                 Text(
                   value,
@@ -46,7 +47,7 @@ class CustomStatisticsDashboard extends StatelessWidget {
                     fontWeight: FontWeight.bold,
                     color: mainColor == null
                         ? Colors.black
-                        : AppColor.warningColor,
+                        : Constants.warningColor,
                   ),
                 ),
                 LinearProgressIndicator(
@@ -54,8 +55,8 @@ class CustomStatisticsDashboard extends StatelessWidget {
                   backgroundColor: Colors.grey.shade200,
                   valueColor: AlwaysStoppedAnimation<Color>(
                     mainColor == null
-                        ? AppColor.appPrimaryColor
-                        : AppColor.warningColor,
+                        ? Constants.appPrimaryColor
+                        : Constants.warningColor,
                   ),
                   minHeight: 8,
                   borderRadius: BorderRadius.circular(10),

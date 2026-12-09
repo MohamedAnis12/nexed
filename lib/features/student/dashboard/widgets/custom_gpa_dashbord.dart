@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:nexed/core/constants/app_color.dart';
-import 'package:nexed/shared/widgets/custom_text.dart';
+import 'package:nexed/core/constants/constants.dart';
+import 'package:nexed/shared/widgets/p_text.dart';
 
 class CustomGpaDashboard extends StatelessWidget {
   const new({super.key});
@@ -14,9 +14,9 @@ class CustomGpaDashboard extends StatelessWidget {
           // Grows when labels wrap on narrow screens instead of overflowing.
           constraints: const BoxConstraints(minHeight: 100),
           decoration: BoxDecoration(
-            color: AppColor.appPrimaryColor,
+            color: Constants.appPrimaryColor,
             borderRadius: BorderRadius.circular(16),
-            border: BoxBorder.all(color: AppColor.borderColor),
+            border: BoxBorder.all(color: Constants.borderColor),
           ),
           child: Padding(
             padding: const EdgeInsets.all(8.0),
@@ -24,10 +24,11 @@ class CustomGpaDashboard extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                CustomText(
-                  text: "CUMULATIVE GPA",
-                  color: Colors.white,
-                  fontSize: 16,
+                PText(
+                  title: "CUMULATIVE GPA",
+                  customFontSize: 16,
+                  fontColor: Colors.white,
+                  fontWeight: FontWeight.w400,
                 ),
                 Text(
                   "3.8",

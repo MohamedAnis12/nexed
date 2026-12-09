@@ -1,5 +1,5 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:nexed/core/constants/app_color.dart';
+import 'package:nexed/core/constants/constants.dart';
 import 'package:nexed/features/student/widgets/custom_page_icon.dart';
 
 class CustomNavBar extends StatelessWidget {
@@ -19,7 +19,7 @@ class CustomNavBar extends StatelessWidget {
     return Container(
       decoration: const BoxDecoration(
         color: Colors.white,
-        border: Border(top: BorderSide(color: AppColor.borderColor)),
+        border: Border(top: BorderSide(color: Constants.borderColor)),
       ),
       // Keeps the tabs above the iPhone home indicator / Android gesture bar.
       child: SafeArea(

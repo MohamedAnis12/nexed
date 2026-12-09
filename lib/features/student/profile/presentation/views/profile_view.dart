@@ -1,35 +1,23 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:gap/gap.dart';
-import 'package:nexed/core/constants/app_color.dart';
+import 'package:nexed/core/constants/constants.dart';
 import 'package:nexed/core/navigation/app_navigator.dart';
 import 'package:nexed/features/student/profile/widgets/course_grade_card.dart';
 import 'package:nexed/features/student/profile/widgets/overall_gpa_card.dart';
-import 'package:nexed/shared/widgets/custom_button.dart';
-import 'package:nexed/shared/widgets/custom_text.dart';
+import 'package:nexed/shared/widgets/p_button.dart';
+import 'package:nexed/shared/widgets/p_text.dart';
+import 'package:nexed/shared/widgets/p_alert_dialog.dart';
 
 class ProfileView extends StatelessWidget {
   const ProfileView({super.key});
 
   Future<void> _confirmLogOut(BuildContext context) async {
-    final confirmed = await showDialog<bool>(
+    final confirmed = await PAlertDialog.showConfirmation(
       context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Log out?'),
-        content: const Text('You will need to sign in again.'),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(false),
-            child: const Text('Cancel'),
-          ),
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(true),
-            child: const Text(
-              'Log out',
-              style: TextStyle(color: AppColor.errorColor),
-            ),
-          ),
-        ],
-      ),
+      title: 'Log out?',
+      body: 'You will need to sign in again.',
+      cancelText: 'Cancel',
+      confirmText: 'Log out',
     );
     if (confirmed == true) await AppNavigator.logOut();
   }
@@ -43,20 +31,26 @@ class ProfileView extends StatelessWidget {
           child: ListView(
             padding: EdgeInsets.zero,
             children: [
-               Row(
+              Row(
                 children: [
                   Expanded(
-                    child: CustomText(
-                      text: "ACADEMIC PERFORMANCE",
-                      fontSize: 18,
+                    child: PText(
+                      title: "ACADEMIC PERFORMANCE",
+                      customFontSize: 18,
+                      fontColor: Constants.textPrimaryColor,
                       fontWeight: FontWeight.bold,
                     ),
                   ),
                   const Gap(8),
-                  CustomText(text: "Fall 2024",color: AppColor.appPrimaryColor,),
+                  PText(
+                    title: "Fall 2024",
+                    customFontSize: 18,
+                    fontColor: Constants.appPrimaryColor,
+                    fontWeight: FontWeight.w400,
+                  ),
                 ],
               ),
-              const Divider(thickness: 2, color: AppColor.borderColor),
+              const Divider(thickness: 2, color: Constants.borderColor),
               const Gap(20),
               const OverallGpaCard(),
 
@@ -85,12 +79,13 @@ class ProfileView extends StatelessWidget {
               ),
 
               const SizedBox(height: 20),
-              CustomButton(
-                text: 'LOG OUT',
-                outlined: true,
-                outlinedTextColor: AppColor.errorColor,
-                outlinedBorderColor: AppColor.errorColor,
-                onTap: () => _confirmLogOut(context),
+              PButton(
+                title: 'LOG OUT',
+                onPressed: () => _confirmLogOut(context),
+                style: PStyle.secondary,
+                isFitWidth: true,
+                textColor: Constants.errorColor,
+                borderColor: Constants.errorColor,
               ),
               const SizedBox(height: 20),
             ],

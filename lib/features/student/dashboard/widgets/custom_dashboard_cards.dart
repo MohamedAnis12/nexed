@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:gap/gap.dart';
-import 'package:nexed/core/constants/app_color.dart';
+import 'package:nexed/core/constants/constants.dart';
 import 'package:nexed/features/student/dashboard/widgets/custom_statistics_dashbord.dart';
 
 class CustomDashboardCards extends StatelessWidget {
@@ -39,7 +39,7 @@ class CustomDashboardCards extends StatelessWidget {
                 value: '02',
               ),
               CustomStatisticsDashboard(
-                mainColor: AppColor.warningColor,
+                mainColor: Constants.warningColor,
                 text: 'AI ADVISOR SYNC',
                 value: '•OPTIMAL',
               ),

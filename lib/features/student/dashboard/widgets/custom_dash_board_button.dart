@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:nexed/core/constants/app_color.dart';
-import 'package:nexed/shared/widgets/custom_text.dart';
+import 'package:nexed/core/constants/constants.dart';
+import 'package:nexed/shared/widgets/p_text.dart';
 
 class CustomDashBoardButton extends StatelessWidget {
   const CustomDashBoardButton({
@@ -20,17 +20,17 @@ class CustomDashBoardButton extends StatelessWidget {
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(16),
             color: color ?? Colors.white,
-            border: BoxBorder.all(color: color ?? AppColor.borderColor),
+            border: BoxBorder.all(color: color ?? Constants.borderColor),
           ),
           child: Center(
-            child: CustomText(
-              text: text,
-              color: color == null
-                  ? AppColor.textPrimaryColor
-                  : (color == AppColor.aiAccentColor
-                        ? AppColor.textPrimaryColor
+            child: PText(
+              title: text,
+              customFontSize: 18,
+              fontColor: color == null
+                  ? Constants.textPrimaryColor
+                  : (color == Constants.aiAccentColor
+                        ? Constants.textPrimaryColor
                         : Colors.white),
-              fontSize: 18,
               fontWeight: FontWeight.w600,
             ),
           ),

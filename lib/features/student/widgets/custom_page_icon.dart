@@ -1,5 +1,5 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:nexed/core/constants/app_color.dart';
+import 'package:nexed/core/constants/constants.dart';
 
 class CustomPageIcon extends StatelessWidget {
   const CustomPageIcon({
@@ -31,7 +31,7 @@ class CustomPageIcon extends StatelessWidget {
           height: 44,
           padding: const EdgeInsets.symmetric(horizontal: 6),
           decoration: BoxDecoration(
-            color: isSelected ? AppColor.appPrimaryColor : Colors.transparent,
+            color: isSelected ? Constants.appPrimaryColor : Colors.transparent,
             borderRadius: BorderRadius.circular(32),
           ),
           child: Center(
@@ -45,7 +45,7 @@ class CustomPageIcon extends StatelessWidget {
                 style: TextStyle(
                   color: isSelected
                       ? Colors.white
-                      : AppColor.textSecondaryColor,
+                      : Constants.textSecondaryColor,
                   fontWeight: FontWeight.bold,
                 ),
               ),
