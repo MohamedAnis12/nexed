@@ -1,12 +1,19 @@
+import 'package:firebase_core/firebase_core.dart';
+import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:nexed/core/constants/constants.dart';
 import 'package:nexed/core/navigation/app_navigator.dart';
+import 'package:nexed/core/services/notification_service/notification_service.dart';
 import 'package:nexed/core/network/dio_client.dart';
 import 'package:nexed/core/storage/token_storage.dart';
 import 'package:nexed/features/auth/presentation/views/login_view.dart';
-import 'package:nexed/shared/widgets/loading_indicator.dart';
+import 'package:nexed/core/widgets/loading_indicator.dart';
 
-void main() {
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await Firebase.initializeApp();
+  FirebaseMessaging.onBackgroundMessage(firebaseMessagingBackgroundHandler);
+  await NotificationService().initialize();
   DioClient.onSessionExpired = () =>
       AppNavigator.toLogin(message: ApiException.sessionExpiredMessage);
   runApp(const NexED());

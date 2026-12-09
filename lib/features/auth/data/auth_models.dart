@@ -8,6 +8,9 @@ class AuthUser {
   final String? email;
   final String? role;
 
+  Map<String, dynamic> toJson() =>
+      {'id': id, 'name': name, 'email': email, 'role': role};
+
   factory AuthUser.fromJson(Map<String, dynamic> json) {
     return AuthUser(
       id: (json['id'] ?? json['_id'] ?? json['userId'])?.toString(),

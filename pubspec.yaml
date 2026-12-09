@@ -47,6 +47,19 @@ dependencies:
   skeletonizer: ^2.1.0
   flutter_animate:
   flutter_screenutil:
+  flutter_bloc:
+  connectivity_plus:
+  firebase_core:
+  firebase_messaging:
+  flutter_local_notifications:
+  firebase_crashlytics:
+  firebase_remote_config:
+  package_info_plus:
+  equatable: ^3.0.0
+  hive_ce_flutter: ^2.6.0
+  cupertino_ui: ^1.1.8
+  collection: ^1.19.1
+  intl: ^0.20.3
 
 dev_dependencies:
   flutter_test:
