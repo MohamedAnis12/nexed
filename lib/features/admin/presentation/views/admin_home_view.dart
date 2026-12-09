@@ -1,10 +1,11 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:gap/gap.dart';
-import 'package:nexed/core/constants/app_color.dart';
+import 'package:nexed/core/constants/constants.dart';
 import 'package:nexed/core/navigation/app_navigator.dart';
 import 'package:nexed/features/admin/upload_students/presentation/views/upload_students_view.dart';
 import 'package:nexed/features/auth/presentation/views/sign_up_view.dart';
-import 'package:nexed/shared/widgets/custom_text.dart';
+import 'package:nexed/shared/widgets/p_text.dart';
+import 'package:nexed/shared/widgets/custom_app_bar.dart';
 
 class AdminHomeView extends StatelessWidget {
   const AdminHomeView({super.key});
@@ -12,18 +13,18 @@ class AdminHomeView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        backgroundColor: AppColor.backgroundColor,
-        elevation: 0,
-        scrolledUnderElevation: 0,
-        title: CustomText(text: 'Admin', fontSize: 22),
+      appBar: CustomAppBar(
+        title: 'Admin',
+        isBackButton: false,
         actions: [
           IconButton(
             tooltip: 'Log out',
             onPressed: AppNavigator.logOut,
-            icon: const Icon(Icons.logout, color: AppColor.textSecondaryColor),
+            icon: const Icon(Icons.logout, color: Constants.textSecondaryColor),
           ),
         ],
+        backgroundColor: Constants.backgroundColor,
+        hasElevation: false,
       ),
       body: SafeArea(
         child: Padding(
@@ -83,7 +84,7 @@ class _ActionCard extends StatelessWidget {
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: AppColor.borderColor),
+            border: Border.all(color: Constants.borderColor),
           ),
           child: Row(
             children: [
@@ -94,26 +95,32 @@ class _ActionCard extends StatelessWidget {
                   color: const Color(0xffEFF6FF),
                   borderRadius: BorderRadius.circular(12),
                 ),
-                child: Icon(icon, color: AppColor.appPrimaryColor),
+                child: Icon(icon, color: Constants.appPrimaryColor),
               ),
               const Gap(14),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    CustomText(text: title, fontSize: 17),
+                    PText(
+                      title: title,
+                      customFontSize: 17,
+                      fontColor: Constants.textPrimaryColor,
+                      fontWeight: FontWeight.w400,
+                    ),
                     const Gap(2),
-                    CustomText(
-                      text: subtitle,
-                      fontSize: 13,
-                      color: AppColor.textSecondaryColor,
+                    PText(
+                      title: subtitle,
+                      customFontSize: 13,
+                      fontColor: Constants.textSecondaryColor,
+                      fontWeight: FontWeight.w400,
                     ),
                   ],
                 ),
               ),
               const Icon(
                 Icons.chevron_right,
-                color: AppColor.textSecondaryColor,
+                color: Constants.textSecondaryColor,
               ),
             ],
           ),

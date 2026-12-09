@@ -2,12 +2,14 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter/foundation.dart';
 import 'package:gap/gap.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:nexed/core/constants/app_color.dart';
+import 'package:nexed/core/constants/constants.dart';
 import 'package:nexed/core/network/dio_client.dart';
 import 'package:nexed/features/admin/upload_students/data/bulk_upload_service.dart';
-import 'package:nexed/shared/widgets/custom_button.dart';
-import 'package:nexed/shared/widgets/custom_text.dart';
+import 'package:nexed/shared/widgets/p_button.dart';
+import 'package:nexed/shared/widgets/p_text.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'package:nexed/shared/widgets/custom_app_bar.dart';
+import 'package:nexed/shared/widgets/toasters_util.dart';
 
 class UploadStudentsView extends StatefulWidget {
   const UploadStudentsView({super.key, this.service});
@@ -118,17 +120,11 @@ class _UploadStudentsViewState extends State<UploadStudentsView> {
 
   void _showMessage(String text, {bool isError = false}) {
     if (!mounted) return;
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(
-          behavior: SnackBarBehavior.floating,
-          backgroundColor: isError
-              ? AppColor.errorColor
-              : AppColor.successColor,
-          content: Text(text),
-        ),
-      );
+    if (isError) {
+      ToastersUtil.showFailed(msg: text, context: context);
+    } else {
+      ToastersUtil.showSuccess(msg: text, context: context);
+    }
   }
 
   @override
@@ -136,11 +132,11 @@ class _UploadStudentsViewState extends State<UploadStudentsView> {
     final report = _report;
 
     return Scaffold(
-      appBar: AppBar(
-        backgroundColor: AppColor.backgroundColor,
-        elevation: 0,
-        scrolledUnderElevation: 0,
-        title: CustomText(text: 'Bulk upload users', fontSize: 20),
+      appBar: CustomAppBar(
+        title: 'Bulk upload users',
+        isBackButton: true,
+        backgroundColor: Constants.backgroundColor,
+        hasElevation: false,
       ),
       body: SafeArea(
         child: SingleChildScrollView(
@@ -155,11 +151,12 @@ class _UploadStudentsViewState extends State<UploadStudentsView> {
                     'Fill in one row per user. Columns: name, email, password, '
                     'phonenumber, national_id, address, gender, birth date, '
                     'role. Keep the column names as they are.',
-                child: CustomButton(
-                  text: 'DOWNLOAD TEMPLATE',
-                  outlined: true,
+                child: PButton(
+                  title: 'DOWNLOAD TEMPLATE',
+                  onPressed: _downloadTemplate,
+                  style: PStyle.secondary,
+                  isFitWidth: true,
                   isLoading: _isDownloading,
-                  onTap: _downloadTemplate,
                 ),
               ),
               const Gap(20),
@@ -178,10 +175,13 @@ class _UploadStudentsViewState extends State<UploadStudentsView> {
                 subtitle:
                     'The server checks every row, creates the valid accounts '
                     'and lists the rows it could not add.',
-                child: CustomButton(
-                  text: 'UPLOAD AND REGISTER',
+                child: PButton(
+                  title: 'UPLOAD AND REGISTER',
+                  onPressed: _bytes == null ? null : _upload,
+                  isDisabled: _bytes == null,
+                  style: PStyle.primary,
+                  isFitWidth: true,
                   isLoading: _isUploading,
-                  onTap: _bytes == null ? null : _upload,
                 ),
               ),
               if (report != null) ...[
@@ -191,7 +191,7 @@ class _UploadStudentsViewState extends State<UploadStudentsView> {
                   const Gap(12),
                   _RowList(
                     title: 'Not added. Fix these rows and upload them again',
-                    color: AppColor.errorColor,
+                    color: Constants.errorColor,
                     lines: [
                       for (final r in report.problems.take(_maxListed))
                         'Row ${r.row}${r.name.isEmpty ? '' : ' (${r.name})'}: '
@@ -205,7 +205,7 @@ class _UploadStudentsViewState extends State<UploadStudentsView> {
                   const Gap(12),
                   _RowList(
                     title: 'Registered',
-                    color: AppColor.successColor,
+                    color: Constants.successColor,
                     lines: [
                       for (final r in report.added.take(_maxListed))
                         'Row ${r.row}: ${r.name} · ${r.email}'
@@ -242,17 +242,19 @@ class _Step extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        CustomText(
-          text: '$number. $title',
-          fontSize: 16,
+        PText(
+          title: '$number. $title',
+          customFontSize: 16,
+          fontColor: Constants.textPrimaryColor,
           fontWeight: FontWeight.w600,
         ),
         if (subtitle != null) ...[
           const Gap(4),
-          CustomText(
-            text: subtitle!,
-            fontSize: 13,
-            color: AppColor.textSecondaryColor,
+          PText(
+            title: subtitle!,
+            customFontSize: 13,
+            fontColor: Constants.textSecondaryColor,
+            fontWeight: FontWeight.w400,
           ),
         ],
         const Gap(10),
@@ -275,17 +277,22 @@ class _Summary extends StatelessWidget {
         color: color.withValues(alpha: 0.12),
         borderRadius: BorderRadius.circular(20),
       ),
-      child: CustomText(text: text, fontSize: 14, color: color),
+      child: PText(
+        title: text,
+        customFontSize: 14,
+        fontColor: color,
+        fontWeight: FontWeight.w400,
+      ),
     );
 
     return Wrap(
       spacing: 8,
       runSpacing: 8,
       children: [
-        chip('${report.totalRows} rows', AppColor.textSecondaryColor),
-        chip('${report.added.length} registered', AppColor.successColor),
+        chip('${report.totalRows} rows', Constants.textSecondaryColor),
+        chip('${report.added.length} registered', Constants.successColor),
         if (report.problems.isNotEmpty)
-          chip('${report.problems.length} failed', AppColor.errorColor),
+          chip('${report.problems.length} failed', Constants.errorColor),
       ],
     );
   }
@@ -315,7 +322,12 @@ class _RowList extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          CustomText(text: title, fontSize: 14, color: color),
+          PText(
+            title: title,
+            customFontSize: 14,
+            fontColor: color,
+            fontWeight: FontWeight.w400,
+          ),
           const Gap(6),
           for (final line in lines)
             Padding(
@@ -324,7 +336,7 @@ class _RowList extends StatelessWidget {
                 line,
                 style: const TextStyle(
                   fontSize: 13,
-                  color: AppColor.textPrimaryColor,
+                  color: Constants.textPrimaryColor,
                 ),
               ),
             ),
@@ -355,7 +367,7 @@ class _DropZone extends StatelessWidget {
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(16),
             border: Border.all(
-              color: hasFile ? AppColor.successColor : AppColor.borderColor,
+              color: hasFile ? Constants.successColor : Constants.borderColor,
               width: 1.5,
             ),
           ),
@@ -365,20 +377,23 @@ class _DropZone extends StatelessWidget {
                 hasFile ? Icons.check_circle_outline : Icons.upload_file,
                 size: 40,
                 color: hasFile
-                    ? AppColor.successColor
-                    : AppColor.appPrimaryColor,
+                    ? Constants.successColor
+                    : Constants.appPrimaryColor,
               ),
               const Gap(8),
-              CustomText(
-                text: hasFile ? fileName! : 'Tap to choose the .xlsx file',
-                fontSize: 16,
+              PText(
+                title: hasFile ? fileName! : 'Tap to choose the .xlsx file',
+                customFontSize: 16,
+                fontColor: Constants.textPrimaryColor,
+                fontWeight: FontWeight.w400,
               ),
               if (hasFile) ...[
                 const Gap(4),
-                CustomText(
-                  text: 'Tap to change file',
-                  fontSize: 13,
-                  color: AppColor.textSecondaryColor,
+                PText(
+                  title: 'Tap to change file',
+                  customFontSize: 13,
+                  fontColor: Constants.textSecondaryColor,
+                  fontWeight: FontWeight.w400,
                 ),
               ],
             ],
