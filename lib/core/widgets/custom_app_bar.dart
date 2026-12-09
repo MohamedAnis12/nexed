@@ -1,7 +1,7 @@
 import 'package:nexed/core/constants/constants.dart';
 import 'package:nexed/core/utils/p_device_type.dart';
-import 'package:nexed/shared/widgets/p_circular_button.dart';
-import 'package:nexed/shared/widgets/p_text.dart';
+import 'package:nexed/core/widgets/p_circular_button.dart';
+import 'package:nexed/core/widgets/p_text.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 

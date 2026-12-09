@@ -1,7 +1,7 @@
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:nexed/core/constants/constants.dart';
-import 'package:nexed/shared/widgets/p_image.dart';
-import 'package:nexed/shared/widgets/p_text.dart';
+import 'package:nexed/core/widgets/p_image.dart';
+import 'package:nexed/core/widgets/p_text.dart';
 import 'package:nexed/main.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_animate/flutter_animate.dart';

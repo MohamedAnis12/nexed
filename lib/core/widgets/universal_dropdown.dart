@@ -1,6 +1,6 @@
 import 'package:nexed/core/constants/constants.dart';
-import 'package:nexed/shared/widgets/p_image.dart';
-import 'package:nexed/shared/widgets/p_text.dart';
+import 'package:nexed/core/widgets/p_image.dart';
+import 'package:nexed/core/widgets/p_text.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Enum to control dropdown direction

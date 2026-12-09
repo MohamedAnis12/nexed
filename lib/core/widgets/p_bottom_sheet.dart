@@ -1,8 +1,8 @@
 import 'dart:math';
 
 import 'package:nexed/core/constants/constants.dart';
-import 'package:nexed/shared/widgets/p_circular_button.dart';
-import 'package:nexed/shared/widgets/p_text.dart';
+import 'package:nexed/core/widgets/p_circular_button.dart';
+import 'package:nexed/core/widgets/p_text.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Reusable bottom sheet with a title + close button header and a child widget.

@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:nexed/core/constants/constants.dart';
-import 'package:nexed/shared/widgets/p_button.dart';
-import 'package:nexed/shared/widgets/p_text.dart';
+import 'package:nexed/core/widgets/p_button.dart';
+import 'package:nexed/core/widgets/p_text.dart';
 
 /// Full-area error message with an optional retry button.
 class PErrorView extends StatelessWidget {

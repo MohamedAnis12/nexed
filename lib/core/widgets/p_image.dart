@@ -58,7 +58,7 @@ class PImage extends StatelessWidget {
             height: height,
             width: width,
             semanticLabel: label,
-            errorBuilder: (_, __, ___) =>
+            errorBuilder: (_, _, _) =>
                 placeHolder ?? SizedBox(height: height, width: width),
           );
 

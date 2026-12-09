@@ -1,6 +1,6 @@
 import 'package:nexed/core/constants/constants.dart';
-import 'package:nexed/shared/widgets/p_image.dart';
-import 'package:nexed/shared/widgets/universal_dropdown.dart';
+import 'package:nexed/core/widgets/p_image.dart';
+import 'package:nexed/core/widgets/universal_dropdown.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:collection/collection.dart';
 

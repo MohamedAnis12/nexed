@@ -1,7 +1,7 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:nexed/core/constants/constants.dart';
-import 'package:nexed/shared/widgets/p_image.dart';
-import 'package:nexed/shared/widgets/p_text.dart';
+import 'package:nexed/core/widgets/p_image.dart';
+import 'package:nexed/core/widgets/p_text.dart';
 
 class PAlertDialog extends StatelessWidget {
   final dynamic title; // Can be PImage or String
