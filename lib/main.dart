@@ -1,9 +1,10 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:nexed/core/constants/app_color.dart';
+import 'package:nexed/core/constants/constants.dart';
 import 'package:nexed/core/navigation/app_navigator.dart';
 import 'package:nexed/core/network/dio_client.dart';
 import 'package:nexed/core/storage/token_storage.dart';
 import 'package:nexed/features/auth/presentation/views/login_view.dart';
+import 'package:nexed/shared/widgets/loading_indicator.dart';
 
 void main() {
   DioClient.onSessionExpired = () =>
@@ -13,32 +14,33 @@ void main() {
 
 class NexED extends StatelessWidget {
   const new({super.key});
-
+  static final GlobalKey<NavigatorState> navigatorKey =
+      AppNavigator.navigatorKey;
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      navigatorKey: AppNavigator.navigatorKey,
+      navigatorKey: navigatorKey,
       scaffoldMessengerKey: AppNavigator.messengerKey,
       title: 'NexED',
       theme: ThemeData(
         // Brand colours for every Material widget (date picker, dropdowns,
         // checkboxes, progress, dialogs) instead of Flutter's default purple.
         colorScheme: ColorScheme.fromSeed(
-          seedColor: AppColor.appPrimaryColor,
-          primary: AppColor.appPrimaryColor,
-          secondary: AppColor.appSecondaryColor,
-          error: AppColor.errorColor,
+          seedColor: Constants.appPrimaryColor,
+          primary: Constants.appPrimaryColor,
+          secondary: Constants.appSecondaryColor,
+          error: Constants.errorColor,
           surface: Colors.white,
-          onSurface: AppColor.textPrimaryColor,
+          onSurface: Constants.textPrimaryColor,
         ),
-        scaffoldBackgroundColor: AppColor.backgroundColor,
+        scaffoldBackgroundColor: Constants.backgroundColor,
         dialogTheme: const DialogThemeData(backgroundColor: Colors.white),
         progressIndicatorTheme: const ProgressIndicatorThemeData(
-          color: AppColor.appPrimaryColor,
+          color: Constants.appPrimaryColor,
         ),
         textSelectionTheme: const TextSelectionThemeData(
-          cursorColor: AppColor.appPrimaryColor,
-          selectionHandleColor: AppColor.appPrimaryColor,
+          cursorColor: Constants.appPrimaryColor,
+          selectionHandleColor: Constants.appPrimaryColor,
         ),
       ),
       home: const AuthGate(),
@@ -71,11 +73,7 @@ class _AuthGateState extends State<AuthGate> {
       future: _role,
       builder: (context, snapshot) {
         if (snapshot.connectionState != ConnectionState.done) {
-          return const Scaffold(
-            body: Center(
-              child: CircularProgressIndicator(color: AppColor.appPrimaryColor),
-            ),
-          );
+          return const Scaffold(body: LoadingIndicator());
         }
         final role = snapshot.data;
         return AppNavigator.homeFor(role) ?? const LoginView();
