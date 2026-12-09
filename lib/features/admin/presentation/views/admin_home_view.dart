@@ -4,8 +4,8 @@ import 'package:nexed/core/constants/constants.dart';
 import 'package:nexed/core/navigation/app_navigator.dart';
 import 'package:nexed/features/admin/upload_students/presentation/views/upload_students_view.dart';
 import 'package:nexed/features/auth/presentation/views/sign_up_view.dart';
-import 'package:nexed/shared/widgets/p_text.dart';
-import 'package:nexed/shared/widgets/custom_app_bar.dart';
+import 'package:nexed/core/widgets/p_text.dart';
+import 'package:nexed/core/widgets/custom_app_bar.dart';
 
 class AdminHomeView extends StatelessWidget {
   const AdminHomeView({super.key});

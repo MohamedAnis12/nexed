@@ -5,11 +5,11 @@ import 'package:material_ui/material_ui.dart';
 import 'package:nexed/core/constants/constants.dart';
 import 'package:nexed/core/network/dio_client.dart';
 import 'package:nexed/features/admin/upload_students/data/bulk_upload_service.dart';
-import 'package:nexed/shared/widgets/p_button.dart';
-import 'package:nexed/shared/widgets/p_text.dart';
+import 'package:nexed/core/widgets/p_button.dart';
+import 'package:nexed/core/widgets/p_text.dart';
 import 'package:url_launcher/url_launcher.dart';
-import 'package:nexed/shared/widgets/custom_app_bar.dart';
-import 'package:nexed/shared/widgets/toasters_util.dart';
+import 'package:nexed/core/widgets/custom_app_bar.dart';
+import 'package:nexed/core/widgets/toasters_util.dart';
 
 class UploadStudentsView extends StatefulWidget {
   const UploadStudentsView({super.key, this.service});

@@ -2,8 +2,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:nexed/core/constants/constants.dart';
 import 'package:nexed/core/navigation/app_navigator.dart';
 import 'package:nexed/features/auth/data/sign_up_service.dart';
-import 'package:nexed/shared/widgets/p_text.dart';
-import 'package:nexed/shared/widgets/custom_app_bar.dart';
+import 'package:nexed/core/widgets/p_text.dart';
+import 'package:nexed/core/widgets/custom_app_bar.dart';
 
 /// Home screen for staff and employees. Their features are not built yet,
 /// so this only confirms the role and offers log out.
