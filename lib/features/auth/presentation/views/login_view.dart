@@ -1,14 +1,14 @@
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:gap/gap.dart';
-import 'package:nexed/core/constants/app_color.dart';
+import 'package:nexed/core/constants/constants.dart';
 import 'package:nexed/features/admin/presentation/views/admin_home_view.dart';
 import 'package:nexed/features/auth/presentation/views/sign_up_view.dart';
 import 'package:nexed/features/auth/data/sign_up_service.dart';
 import 'package:nexed/features/staff/presentation/views/staff_home_view.dart';
 import 'package:nexed/features/auth/widgets/custom_login_form.dart';
 import 'package:nexed/features/student/widgets/student_bottom_navbar.dart';
-import 'package:nexed/shared/widgets/custom_text.dart';
+import 'package:nexed/shared/widgets/p_text.dart';
 
 class LoginView extends StatelessWidget {
   const LoginView({super.key});
@@ -32,19 +32,26 @@ class LoginView extends StatelessWidget {
                     ),
                     const Gap(8),
                     Center(
-                      child: CustomText(
-                        text: 'AI-Powered University Management',
-                        fontSize: 15,
-                        color: AppColor.appPrimaryColor,
+                      child: PText(
+                        title: 'AI-Powered University Management',
+                        customFontSize: 15,
+                        fontColor: Constants.appPrimaryColor,
+                        fontWeight: FontWeight.w400,
                       ),
                     ),
                     const Gap(48),
-                    CustomText(text: 'Welcome back', fontSize: 26),
+                    PText(
+                      title: 'Welcome back',
+                      customFontSize: 26,
+                      fontColor: Constants.textPrimaryColor,
+                      fontWeight: FontWeight.w400,
+                    ),
                     const Gap(4),
-                    CustomText(
-                      text: 'Sign in to continue',
-                      fontSize: 15,
-                      color: AppColor.textSecondaryColor,
+                    PText(
+                      title: 'Sign in to continue',
+                      customFontSize: 15,
+                      fontColor: Constants.textSecondaryColor,
+                      fontWeight: FontWeight.w400,
                     ),
                     const Gap(28),
                     const CustomLoginForm(),
@@ -56,7 +63,7 @@ class LoginView extends StatelessWidget {
                         ),
                         child: Text(
                           "Don't have an account? Sign up",
-                          style: TextStyle(color: AppColor.appPrimaryColor),
+                          style: TextStyle(color: Constants.appPrimaryColor),
                         ),
                       ),
                     ),
@@ -131,7 +138,7 @@ class CustomLoginButton extends StatelessWidget {
           height: 56,
           width: 100,
           decoration: BoxDecoration(
-            border: Border.all(color: AppColor.borderColor),
+            border: Border.all(color: Constants.borderColor),
             borderRadius: BorderRadius.circular(16),
           ),
           child: Center(child: Text(text)),

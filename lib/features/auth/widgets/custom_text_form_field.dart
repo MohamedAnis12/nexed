@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
-import 'package:nexed/core/constants/app_color.dart';
+import 'package:nexed/core/constants/constants.dart';
 import 'package:nexed/core/utils/validators.dart';
 
 class CustomTextFormField extends StatefulWidget {
@@ -37,9 +37,9 @@ class _CustomTextFormFieldState extends State<CustomTextFormField> {
   Widget build(BuildContext context) {
     return TextSelectionTheme(
       data: const TextSelectionThemeData(
-        cursorColor: AppColor.appPrimaryColor,
+        cursorColor: Constants.appPrimaryColor,
         selectionColor: Color.fromARGB(75, 29, 79, 216),
-        selectionHandleColor: AppColor.appPrimaryColor,
+        selectionHandleColor: Constants.appPrimaryColor,
       ),
       child: TextFormField(
         validator:
@@ -57,28 +57,28 @@ class _CustomTextFormFieldState extends State<CustomTextFormField> {
         decoration: InputDecoration(
           hintText: widget.hintText,
           counterText: '',
-          labelStyle: TextStyle(color: AppColor.textSecondaryColor),
+          labelStyle: TextStyle(color: Constants.textSecondaryColor),
           filled: true,
           fillColor: Colors.white,
           enabledBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(12),
-            borderSide: const BorderSide(color: AppColor.borderColor),
+            borderSide: const BorderSide(color: Constants.borderColor),
           ),
           focusedBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(12),
             borderSide: const BorderSide(
-              color: AppColor.appPrimaryColor,
+              color: Constants.appPrimaryColor,
               width: 1.5,
             ),
           ),
           errorBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(12),
-            borderSide: const BorderSide(color: AppColor.errorColor),
+            borderSide: const BorderSide(color: Constants.errorColor),
           ),
           focusedErrorBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(12),
             borderSide: const BorderSide(
-              color: AppColor.errorColor,
+              color: Constants.errorColor,
               width: 1.5,
             ),
           ),
@@ -92,7 +92,7 @@ class _CustomTextFormFieldState extends State<CustomTextFormField> {
                   },
                   icon: Icon(
                     isVisible ? Icons.visibility_off : Icons.visibility,
-                    color: AppColor.textSecondaryColor,
+                    color: Constants.textSecondaryColor,
                   ),
                 )
               : null,

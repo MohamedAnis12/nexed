@@ -1,12 +1,14 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:gap/gap.dart';
-import 'package:nexed/core/constants/app_color.dart';
+import 'package:nexed/core/constants/constants.dart';
 import 'package:nexed/core/navigation/app_navigator.dart';
 import 'package:nexed/core/network/dio_client.dart';
 import 'package:nexed/features/auth/data/auth_service.dart';
 import 'package:nexed/features/auth/widgets/custom_text_form_field.dart';
-import 'package:nexed/shared/widgets/custom_button.dart';
-import 'package:nexed/shared/widgets/custom_text.dart';
+import 'package:nexed/shared/widgets/p_button.dart';
+import 'package:nexed/shared/widgets/p_text.dart';
+import 'package:nexed/shared/widgets/toasters_util.dart';
+import 'package:nexed/shared/widgets/p_alert_dialog.dart';
 
 class CustomLoginForm extends StatefulWidget {
   const CustomLoginForm({super.key});
@@ -61,33 +63,17 @@ class _CustomLoginFormState extends State<CustomLoginForm> {
   }
 
   void _showError(String message) {
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(
-          backgroundColor: AppColor.errorColor,
-          behavior: SnackBarBehavior.floating,
-          content: Text(message),
-        ),
-      );
+    ToastersUtil.showFailed(msg: message, context: context);
   }
 
   void _showForgotPassword() {
-    showDialog<void>(
+    PAlertDialog.showAlert(
       context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Forgot your password?'),
-        content: const Text(
+      title: 'Forgot your password?',
+      body:
           'Passwords are managed by your university. Ask the admin office '
           'to reset yours, then sign in with the new password.',
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(),
-            child: const Text('OK'),
-          ),
-        ],
-      ),
+      confirmText: 'OK',
     );
   }
 
@@ -98,10 +84,11 @@ class _CustomLoginFormState extends State<CustomLoginForm> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          CustomText(
-            text: 'UNIVERSITY EMAIL',
-            fontSize: 14,
-            color: AppColor.textSecondaryColor,
+          PText(
+            title: 'UNIVERSITY EMAIL',
+            customFontSize: 14,
+            fontColor: Constants.textSecondaryColor,
+            fontWeight: FontWeight.w400,
           ),
           const Gap(8),
           CustomTextFormField(
@@ -111,10 +98,11 @@ class _CustomLoginFormState extends State<CustomLoginForm> {
             textInputAction: TextInputAction.next,
           ),
           const Gap(20),
-          CustomText(
-            text: 'PASSWORD',
-            fontSize: 14,
-            color: AppColor.textSecondaryColor,
+          PText(
+            title: 'PASSWORD',
+            customFontSize: 14,
+            fontColor: Constants.textSecondaryColor,
+            fontWeight: FontWeight.w400,
           ),
           const Gap(8),
           CustomTextFormField(
@@ -128,34 +116,38 @@ class _CustomLoginFormState extends State<CustomLoginForm> {
           Row(
             children: [
               Checkbox(
-                activeColor: AppColor.appPrimaryColor,
+                activeColor: Constants.appPrimaryColor,
                 value: _rememberMe,
                 onChanged: (v) => setState(() => _rememberMe = v ?? false),
               ),
               GestureDetector(
                 onTap: () => setState(() => _rememberMe = !_rememberMe),
-                child: CustomText(
-                  text: 'Remember me',
-                  fontSize: 14,
-                  color: AppColor.textSecondaryColor,
+                child: PText(
+                  title: 'Remember me',
+                  customFontSize: 14,
+                  fontColor: Constants.textSecondaryColor,
+                  fontWeight: FontWeight.w400,
                 ),
               ),
               const Spacer(),
               TextButton(
                 onPressed: _showForgotPassword,
-                child: CustomText(
-                  text: 'Forgot?',
-                  fontSize: 14,
-                  color: AppColor.appPrimaryColor,
+                child: PText(
+                  title: 'Forgot?',
+                  customFontSize: 14,
+                  fontColor: Constants.appPrimaryColor,
+                  fontWeight: FontWeight.w400,
                 ),
               ),
             ],
           ),
           const Gap(20),
-          CustomButton(
-            text: 'SIGN IN →',
+          PButton(
+            title: 'SIGN IN →',
+            onPressed: _submit,
+            style: PStyle.primary,
+            isFitWidth: true,
             isLoading: _isLoading,
-            onTap: _submit,
           ),
         ],
       ),

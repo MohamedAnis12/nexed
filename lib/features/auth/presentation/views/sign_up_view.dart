@@ -1,13 +1,15 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:gap/gap.dart';
-import 'package:nexed/core/constants/app_color.dart';
+import 'package:nexed/core/constants/constants.dart';
 import 'package:nexed/core/network/dio_client.dart';
 import 'package:nexed/core/utils/validators.dart';
 import 'package:nexed/features/auth/data/sign_up_service.dart';
 import 'package:nexed/features/auth/widgets/custom_text_form_field.dart';
-import 'package:nexed/shared/widgets/custom_button.dart';
-import 'package:nexed/shared/widgets/custom_text.dart';
+import 'package:nexed/shared/widgets/p_button.dart';
+import 'package:nexed/shared/widgets/p_text.dart';
+import 'package:nexed/shared/widgets/custom_app_bar.dart';
+import 'package:nexed/shared/widgets/toasters_util.dart';
 
 class SignUpView extends StatefulWidget {
   const SignUpView({super.key, this.isAdminMode = false});
@@ -83,17 +85,8 @@ class _SignUpViewState extends State<SignUpView> {
         _showSuccess(message);
         return;
       }
-      final messenger = ScaffoldMessenger.of(context);
       Navigator.of(context).pop();
-      messenger
-        ..hideCurrentSnackBar()
-        ..showSnackBar(
-          SnackBar(
-            behavior: SnackBarBehavior.floating,
-            backgroundColor: AppColor.successColor,
-            content: Text('$message You can sign in now.'),
-          ),
-        );
+      ToastersUtil.showSuccess(msg: '$message You can sign in now.');
     } on ApiException catch (e) {
       _showError(e.message);
     } catch (_) {
@@ -120,28 +113,12 @@ class _SignUpViewState extends State<SignUpView> {
 
   void _showSuccess(String message) {
     if (!mounted) return;
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(
-          behavior: SnackBarBehavior.floating,
-          backgroundColor: AppColor.successColor,
-          content: Text(message),
-        ),
-      );
+    ToastersUtil.showSuccess(msg: message, context: context);
   }
 
   void _showError(String message) {
     if (!mounted) return;
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(
-          behavior: SnackBarBehavior.floating,
-          backgroundColor: AppColor.errorColor,
-          content: Text(message),
-        ),
-      );
+    ToastersUtil.showFailed(msg: message, context: context);
   }
 
   InputDecoration _decoration(String hint) {
@@ -154,19 +131,20 @@ class _SignUpViewState extends State<SignUpView> {
       hintText: hint,
       filled: true,
       fillColor: Colors.white,
-      enabledBorder: border(AppColor.borderColor),
-      focusedBorder: border(AppColor.appPrimaryColor, width: 1.5),
-      errorBorder: border(AppColor.errorColor),
-      focusedErrorBorder: border(AppColor.errorColor, width: 1.5),
+      enabledBorder: border(Constants.borderColor),
+      focusedBorder: border(Constants.appPrimaryColor, width: 1.5),
+      errorBorder: border(Constants.errorColor),
+      focusedErrorBorder: border(Constants.errorColor, width: 1.5),
     );
   }
 
   Widget _label(String text, {bool required = false}) => Padding(
     padding: const EdgeInsets.only(bottom: 8),
-    child: CustomText(
-      text: required ? '$text *' : text,
-      fontSize: 14,
-      color: AppColor.textSecondaryColor,
+    child: PText(
+      title: required ? '$text *' : text,
+      customFontSize: 14,
+      fontColor: Constants.textSecondaryColor,
+      fontWeight: FontWeight.w400,
     ),
   );
 
@@ -177,14 +155,11 @@ class _SignUpViewState extends State<SignUpView> {
     return GestureDetector(
       onTap: () => FocusScope.of(context).unfocus(),
       child: Scaffold(
-        appBar: AppBar(
-          backgroundColor: AppColor.backgroundColor,
-          elevation: 0,
-          scrolledUnderElevation: 0,
-          title: CustomText(
-            text: widget.isAdminMode ? 'Add user' : 'Create account',
-            fontSize: 20,
-          ),
+        appBar: CustomAppBar(
+          title: widget.isAdminMode ? 'Add user' : 'Create account',
+          isBackButton: true,
+          backgroundColor: Constants.backgroundColor,
+          hasElevation: false,
         ),
         body: SafeArea(
           child: Center(
@@ -272,7 +247,7 @@ class _SignUpViewState extends State<SignUpView> {
                             suffixIcon: const Icon(
                               Icons.calendar_today_outlined,
                               size: 20,
-                              color: AppColor.textSecondaryColor,
+                              color: Constants.textSecondaryColor,
                             ),
                           ),
                           child: Text(
@@ -282,8 +257,8 @@ class _SignUpViewState extends State<SignUpView> {
                             style: TextStyle(
                               fontSize: 16,
                               color: birth == null
-                                  ? AppColor.textMutedColor
-                                  : AppColor.textPrimaryColor,
+                                  ? Constants.textMutedColor
+                                  : Constants.textPrimaryColor,
                             ),
                           ),
                         ),
@@ -311,10 +286,12 @@ class _SignUpViewState extends State<SignUpView> {
                         textInputAction: TextInputAction.done,
                       ),
                       const Gap(28),
-                      CustomButton(
-                        text: 'CREATE ACCOUNT',
+                      PButton(
+                        title: 'CREATE ACCOUNT',
+                        onPressed: _submit,
+                        style: PStyle.primary,
+                        isFitWidth: true,
                         isLoading: _isLoading,
-                        onTap: _submit,
                       ),
                     ],
                   ),
